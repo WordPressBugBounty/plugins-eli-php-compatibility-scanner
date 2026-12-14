@@ -37,9 +37,10 @@ use PHPCSUtils\Utils\MessageHelper;
  *
  * @since 5.5
  * @since 7.1.0  Now extends the `AbstractRemovedFeatureSniff` instead of the base `Sniff` class.
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ *               - This class is now `final`.
  */
-class RemovedExtensionsSniff extends Sniff
+final class RemovedExtensionsSniff extends Sniff
 {
     use ComplexVersionDeprecatedRemovedFeatureTrait;
 
@@ -52,7 +53,10 @@ class RemovedExtensionsSniff extends Sniff
      * This property can be set from the ruleset, like so:
      * <rule ref="PHPCompatibility.Extensions.RemovedExtensions">
      *   <properties>
-     *     <property name="functionWhitelist" type="array" value="mysql_to_rfc3339,mysql_another_function" />
+     *     <property name="functionWhitelist" type="array">
+     *       <element value="mysql_to_rfc3339"/>
+     *       <element value="mysql_another_function"/>
+     *     </property>
      *   </properties>
      * </rule>
      *
@@ -60,7 +64,7 @@ class RemovedExtensionsSniff extends Sniff
      *
      * @var string[]
      */
-    public $functionWhitelist;
+    public $functionWhitelist = [];
 
     /**
      * A list of removed extensions with their alternative, if any.
@@ -302,18 +306,6 @@ class RemovedExtensionsSniff extends Sniff
      */
     protected function isWhiteListed($content)
     {
-        if (isset($this->functionWhitelist) === false) {
-            return false;
-        }
-
-        if (\is_string($this->functionWhitelist) === true) {
-            if (\strpos($this->functionWhitelist, ',') !== false) {
-                $this->functionWhitelist = \explode(',', $this->functionWhitelist);
-            } else {
-                $this->functionWhitelist = (array) $this->functionWhitelist;
-            }
-        }
-
         if (\is_array($this->functionWhitelist) === true) {
             $this->functionWhitelist = \array_map('strtolower', $this->functionWhitelist);
             return \in_array($content, $this->functionWhitelist, true);

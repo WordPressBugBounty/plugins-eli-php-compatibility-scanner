@@ -22,9 +22,10 @@ use PHP_CodeSniffer\Files\File;
  * PHP version All
  *
  * @since 8.1.0
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewConstantsSniff extends Sniff
+final class NewConstantsSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -2400,62 +2401,76 @@ class NewConstantsSniff extends Sniff
 
         // Date/Time:
         'DATE_ATOM' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_COOKIE' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_ISO8601' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC822' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC850' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC1036' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC1123' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC2822' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RFC3339' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_RSS' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
         'DATE_W3C' => [
-            '5.1.0' => false,
-            '5.1.1' => true,
+            '5.1.0'     => false,
+            '5.1.1'     => true,
+            'extension' => 'datetime',
         ],
 
         // Date/Time:
         'SUNFUNCS_RET_TIMESTAMP' => [
-            '5.1.1' => false,
-            '5.1.2' => true,
+            '5.1.1'     => false,
+            '5.1.2'     => true,
+            'extension' => 'datetime',
         ],
         'SUNFUNCS_RET_STRING' => [
-            '5.1.1' => false,
-            '5.1.2' => true,
+            '5.1.1'     => false,
+            '5.1.2'     => true,
+            'extension' => 'datetime',
         ],
         'SUNFUNCS_RET_DOUBLE' => [
-            '5.1.1' => false,
-            '5.1.2' => true,
+            '5.1.1'     => false,
+            '5.1.2'     => true,
+            'extension' => 'datetime',
         ],
         // Hash:
         'HASH_HMAC' => [
@@ -4904,8 +4919,9 @@ class NewConstantsSniff extends Sniff
         ],
         // DateTime:
         'DATE_RFC3339_EXTENDED' => [
-            '5.6' => false,
-            '7.0' => true,
+            '5.6'       => false,
+            '7.0'       => true,
+            'extension' => 'datetime',
         ],
         // JSON:
         'JSON_ERROR_INVALID_PROPERTY_NAME' => [
@@ -5398,8 +5414,9 @@ class NewConstantsSniff extends Sniff
         ],
 
         'DATE_RFC7231' => [
-            '7.0.18' => false,
-            '7.0.19' => true,
+            '7.0.18'    => false,
+            '7.0.19'    => true,
+            'extension' => 'datetime',
         ],
 
         'PHP_FD_SETSIZE' => [
@@ -6769,6 +6786,11 @@ class NewConstantsSniff extends Sniff
             '7.4'       => true,
             'extension' => 'mbstring',
         ],
+        'MHASH_CRC32C' => [
+            '7.3'       => false,
+            '7.4'       => true,
+            'extension' => 'mhash',
+        ],
         'SO_LABEL' => [
             '7.3' => false,
             '7.4' => true,
@@ -7100,6 +7122,21 @@ class NewConstantsSniff extends Sniff
             '8.0'       => false,
             '8.1'       => true,
             'extension' => 'gd',
+        ],
+        'MHASH_MURMUR3A' => [
+            '8.0'       => false,
+            '8.1'       => true,
+            'extension' => 'mhash',
+        ],
+        'MHASH_MURMUR3C' => [
+            '8.0'       => false,
+            '8.1'       => true,
+            'extension' => 'mhash',
+        ],
+        'MHASH_MURMUR3F' => [
+            '8.0'       => false,
+            '8.1'       => true,
+            'extension' => 'mhash',
         ],
         'MYSQLI_REFRESH_REPLICA' => [
             '8.0'       => false,
@@ -8351,6 +8388,204 @@ class NewConstantsSniff extends Sniff
             '8.4'       => true,
             'extension' => 'xml',
         ],
+
+        'IMAGETYPE_SVG' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'PHP_BUILD_DATE' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'PHP_BUILD_PROVIDER' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'CURLFOLLOW_ALL' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLFOLLOW_OBEYCODE' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLFOLLOW_FIRSTONLY' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLINFO_CONN_ID' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLINFO_HTTPAUTH_USED' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLINFO_PROXYAUTH_USED' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLINFO_QUEUE_TIME_T' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLINFO_USED_PROXY' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'CURLOPT_INFILESIZE_LARGE' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'DECIMAL_COMPACT_LONG' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'intl',
+        ],
+        'DECIMAL_COMPACT_SHORT' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'intl',
+        ],
+        'FILTER_THROW_ON_FAILURE' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'filter',
+        ],
+        'OPENSSL_PKCS1_PSS_PADDING' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
+        ],
+        'PKCS7_CRLFEOL' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
+        ],
+        'PKCS7_NO_DUAL_CONTENT' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
+        ],
+        'PKCS7_NOCRL' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
+        ],
+        'PKCS7_NOSMIMECAP' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
+        ],
+        'POSIX_SC_OPEN_MAX' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'posix',
+        ],
+        'AF_PACKET' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'ETH_P_IP' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'ETH_P_IPV6' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'ETH_P_LOOP' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'ETH_P_ALL' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'IP_BINDANY' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'IPPROTO_ICMP' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'IPPROTO_ICMPV6' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'SO_BUSY_POLL' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'SHUT_RD' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'SHUT_WR' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'SHUT_RDWR' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_BBR_ALGORITHM' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_FUNCTION_BLK' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_FUNCTION_ALIAS' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_REUSPORT_LB_NUMA' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_REUSPORT_LB_NUMA_CURDOM' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'TCP_REUSPORT_LB_NUMA_NODOM' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
+        'UDP_SEGMENT' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'sockets',
+        ],
     ];
 
 
@@ -8363,7 +8598,10 @@ class NewConstantsSniff extends Sniff
      */
     public function register()
     {
-        return [\T_STRING];
+        return [
+            \T_STRING,
+            \T_NAME_FULLY_QUALIFIED,
+        ];
     }
 
     /**
@@ -8380,7 +8618,7 @@ class NewConstantsSniff extends Sniff
     public function process(File $phpcsFile, $stackPtr)
     {
         $tokens       = $phpcsFile->getTokens();
-        $constantName = $tokens[$stackPtr]['content'];
+        $constantName = \ltrim($tokens[$stackPtr]['content'], '\\');
 
         if (isset($this->newConstants[$constantName]) === false) {
             return;

@@ -14,6 +14,7 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Tokens\Collections;
 
 /**
  * Detect dynamic access to static methods and properties, as well as class constants.
@@ -23,12 +24,13 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PHP version 5.3
  *
- * @link https://www.php.net/manual/en/migration53.new-features.php
+ * @link https://php-legacy-docs.zend.com/manual/php5/en/migration53.new-features
  *
  * @since 8.1.0
- * @since 9.0.0 Renamed from `DynamicAccessToStaticSniff` to `NewDynamicAccessToStaticSniff`.
+ * @since 9.0.0  Renamed from `DynamicAccessToStaticSniff` to `NewDynamicAccessToStaticSniff`.
+ * @since 10.0.0 This class is now `final`.
  */
-class NewDynamicAccessToStaticSniff extends Sniff
+final class NewDynamicAccessToStaticSniff extends Sniff
 {
 
     /**
@@ -46,7 +48,7 @@ class NewDynamicAccessToStaticSniff extends Sniff
     }
 
     /**
-     * Processes this test, when one of its tokens is encountered.
+     * Processes this test when one of its tokens is encountered.
      *
      * @since 8.1.0
      *
@@ -81,6 +83,12 @@ class NewDynamicAccessToStaticSniff extends Sniff
             ) {
                 return;
             }
+        }
+
+        if (isset(Collections::nameTokens()[$tokens[$prevNonEmpty]['code']]) === true
+            && $tokens[$prevNonEmpty]['code'] !== \T_STRING
+        ) {
+            return;
         }
 
         $phpcsFile->addError(

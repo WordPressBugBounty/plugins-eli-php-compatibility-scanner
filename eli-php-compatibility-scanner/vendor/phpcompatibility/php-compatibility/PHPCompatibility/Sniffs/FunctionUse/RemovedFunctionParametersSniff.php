@@ -27,10 +27,11 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * @since 7.0.0
  * @since 7.1.0  Now extends the `AbstractRemovedFeatureSniff` instead of the base `Sniff` class.
- * @since 10.0.0 Now extends the base `AbstractFunctionCallParameterSniff` class
- *               and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `AbstractFunctionCallParameterSniff` class
+ *                 and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class RemovedFunctionParametersSniff extends AbstractFunctionCallParameterSniff
+final class RemovedFunctionParametersSniff extends AbstractFunctionCallParameterSniff
 {
     use ComplexVersionDeprecatedRemovedFeatureTrait;
 
@@ -66,6 +67,23 @@ class RemovedFunctionParametersSniff extends AbstractFunctionCallParameterSniff
                 'name' => 'case_insensitive',
                 '7.3'  => false,
                 '8.0'  => true,
+            ],
+        ],
+        'finfo_buffer' => [
+            4 => [
+                'name' => 'context',
+                '8.5'  => false,
+            ],
+        ],
+        /*
+         * Closely related to the `PHPCompatibility.ParameterValues.RemovedGetDefinedFunctionsExcludeDisabledFalse` sniff.
+         * That sniff detects the change in PHP 8.0, this sniff detect the follow-up step of deprecating the parameter
+         * completely in PHP 8.5.
+         */
+        'get_defined_functions' => [
+            1 => [
+                'name' => 'exclude_disabled',
+                '8.5'  => false,
             ],
         ],
         'gmmktime' => [
@@ -170,6 +188,12 @@ class RemovedFunctionParametersSniff extends AbstractFunctionCallParameterSniff
             3 => [
                 'name' => 'flags',
                 '8.0'  => true,
+            ],
+        ],
+        'openssl_pkey_derive' => [
+            3 => [
+                'name' => 'key_length',
+                '8.5'  => false,
             ],
         ],
         'pg_connect' => [

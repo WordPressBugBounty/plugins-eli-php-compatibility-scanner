@@ -32,10 +32,11 @@ use PHPCSUtils\Utils\TextStrings;
  * @since 7.0.1  The sniff will now only throw warnings for `ini_get()`.
  * @since 7.1.0  Now extends the `AbstractRemovedFeatureSniff` instead of the base `Sniff` class.
  * @since 9.0.0  Renamed from `DeprecatedIniDirectivesSniff` to `RemovedIniDirectivesSniff`.
- * @since 10.0.0 Now extends the base `AbstractFunctionCallParameterSniff` class
- *               and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `AbstractFunctionCallParameterSniff` class
+ *                 and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ *               - This class is now `final`.
  */
-class RemovedIniDirectivesSniff extends AbstractFunctionCallParameterSniff
+final class RemovedIniDirectivesSniff extends AbstractFunctionCallParameterSniff
 {
     use ComplexVersionDeprecatedRemovedFeatureTrait;
 
@@ -638,15 +639,15 @@ class RemovedIniDirectivesSniff extends AbstractFunctionCallParameterSniff
         ],
         'date.default_latitude' => [
             '8.1'       => false,
-            'extension' => 'date',
+            'extension' => 'datetime',
         ],
         'date.default_longitude' => [
             '8.1'       => false,
-            'extension' => 'date',
+            'extension' => 'datetime',
         ],
         'date.sunset_zenith' => [
             '8.1'       => false,
-            'extension' => 'date',
+            'extension' => 'datetime',
         ],
         'filter.default' => [
             '8.1'       => false,
@@ -743,6 +744,21 @@ class RemovedIniDirectivesSniff extends AbstractFunctionCallParameterSniff
         'session.sid_bits_per_character' => [
             '8.4'       => false,
             'extension' => 'session',
+        ],
+
+        'disable_classes' => [
+            '8.5' => true,
+        ],
+        'register_argc_argv' => [
+            '8.5' => false,
+        ],
+        'report_memleaks' => [
+            '8.5' => false,
+        ],
+        'intl.error_level' => [
+            '8.5'         => false,
+            'extension'   => 'intl',
+            'alternative' => 'intl.use_exceptions',
         ],
     ];
 

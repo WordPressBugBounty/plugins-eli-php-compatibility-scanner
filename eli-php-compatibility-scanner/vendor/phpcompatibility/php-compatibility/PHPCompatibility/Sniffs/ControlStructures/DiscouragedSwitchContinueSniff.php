@@ -14,7 +14,6 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\BackCompat\BCTokens;
 use PHPCSUtils\Utils\Numbers;
 
 /**
@@ -33,8 +32,9 @@ use PHPCSUtils\Utils\Numbers;
  * @link https://www.php.net/manual/en/control-structures.switch.php
  *
  * @since 8.2.0
+ * @since 10.0.0 This class is now `final`.
  */
-class DiscouragedSwitchContinueSniff extends Sniff
+final class DiscouragedSwitchContinueSniff extends Sniff
 {
 
     /**
@@ -89,7 +89,7 @@ class DiscouragedSwitchContinueSniff extends Sniff
      */
     public function register()
     {
-        $this->acceptedLevelTokens += BCTokens::arithmeticTokens();
+        $this->acceptedLevelTokens += Tokens::$arithmeticTokens;
         $this->acceptedLevelTokens += Tokens::$emptyTokens;
 
         return [\T_SWITCH];

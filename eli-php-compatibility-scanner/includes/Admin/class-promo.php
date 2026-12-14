@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Promo Rail configuration for PHP Compatibility Scanner
  *
@@ -12,6 +11,8 @@
  * The paid build does not register a second rail — it edits this one through
  * the coffeewp_promo_cards_phpcompat filter, which keeps all upgrade-state
  * detection out of the Free tree.
+ *
+ * @package EH\PHPCompatibilityChecker
  */
 
 namespace EH\PHPCompatibilityChecker\Admin;
@@ -23,8 +24,8 @@ use CoffeeWP\AdminPromo\Rail;
  *
  * Builds the sidebar rail shown on the plugin's admin screens.
  */
-class Promo
-{
+class Promo {
+
 	/**
 	 * Rail namespace — also the suffix of the cards filter.
 	 */
@@ -54,6 +55,11 @@ class Promo
 	const PRO_URL = 'https://coffeewp.dev/php-compatibility-scanner/';
 
 	/**
+	 * Contact page — destination of the feature-request button.
+	 */
+	const CONTACT_URL = 'https://coffeewp.dev/contact/';
+
+	/**
 	 * Edition reported in the ref tag.
 	 *
 	 * Filtered rather than detected. Free must not contain code that knows Pro
@@ -64,12 +70,11 @@ class Promo
 	 *
 	 * @return string
 	 */
-	private static function edition()
-	{
-		$edition = apply_filters('phpcompat_promo_ref_edition', 'free');
+	private static function edition() {
+		$edition = apply_filters( 'phpcompat_promo_ref_edition', 'free' );
 
-		$edition = strtolower((string) $edition);
-		$edition = preg_replace('/[^a-z0-9-]/', '', $edition);
+		$edition = strtolower( (string) $edition );
+		$edition = preg_replace( '/[^a-z0-9-]/', '', $edition );
 
 		return '' === $edition ? 'free' : $edition;
 	}
@@ -84,8 +89,7 @@ class Promo
 	 * @param string $slot Short fixed label for this specific link.
 	 * @return string
 	 */
-	private static function link($url, $slot)
-	{
+	private static function link( $url, $slot ) {
 		return add_query_arg(
 			'ref',
 			self::REF_PREFIX . '-' . self::edition() . '-' . $slot,
@@ -103,12 +107,43 @@ class Promo
 	 * @param string $slot Short fixed label for the spot that renders it.
 	 * @return string Escaped anchor HTML.
 	 */
-	public static function pro_link($slot)
-	{
+	public static function pro_link( $slot ) {
 		return sprintf(
 			'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
-			esc_url(self::link(self::PRO_URL, $slot)),
-			esc_html__('PHP Compatibility Scanner Pro', 'eli-php-compatibility-scanner')
+			esc_url( self::link( self::PRO_URL, $slot ) ),
+			esc_html__( 'PHP Compatibility Scanner Pro', 'eli-php-compatibility-scanner' )
+		);
+	}
+
+	/**
+	 * The Cloud scan card of the free scan-mode popup.
+	 *
+	 * Text and a Learn more link only: no radio and no data-mode, so it can
+	 * never become the selected or saved scan mode, and it cannot read as a
+	 * locked feature. The free build contains no cloud-scanning code
+	 * (decided 2026-11-28, repo-root decisions.md: a cloud icon, not a lock,
+	 * so it reads as a description of the mode rather than a locked
+	 * feature). Gold, with a star in the radio's column so its title lines
+	 * up with the two free modes. The paid build replaces this card with
+	 * its working one.
+	 *
+	 * @return string Escaped card HTML.
+	 */
+	public static function cloud_upsell_card() {
+		return sprintf(
+			'<div class="phpcompat-mode-card phpcompat-mode-card--upsell">'
+				. '<div class="phpcompat-mode-card-main">'
+				. '<span class="dashicons dashicons-star-filled phpcompat-mode-star" aria-hidden="true"></span>'
+				. '<span class="phpcompat-mode-card-body">'
+				. '<span class="phpcompat-mode-card-title">%1$s<span class="dashicons dashicons-cloud" aria-hidden="true"></span></span>'
+				. '<span class="phpcompat-mode-desc">%2$s <a href="%3$s" target="_blank" rel="noopener noreferrer">%4$s</a></span>'
+				. '</span>'
+				. '</div>'
+				. '</div>',
+			esc_html__( 'Cloud scan', 'eli-php-compatibility-scanner' ),
+			esc_html__( 'Runs on our servers, so your site does almost none of the work. Needs a CoffeeWP subscription.', 'eli-php-compatibility-scanner' ),
+			esc_url( self::link( self::PRO_URL, 'scan-mode' ) ),
+			esc_html__( 'Learn more', 'eli-php-compatibility-scanner' )
 		);
 	}
 
@@ -150,46 +185,58 @@ class Promo
 	 * @param \WP_Screen|null $screen Passed by the current_screen action.
 	 * @return void
 	 */
-	public static function register($screen = null)
-	{
-		if (!self::is_plugin_screen($screen)) {
+	public static function register( $screen = null ) {
+		if ( ! self::is_plugin_screen( $screen ) ) {
 			return;
 		}
 
 		self::load_lib();
 
-		if (!class_exists(Rail::class)) {
+		if ( ! class_exists( Rail::class ) ) {
 			return;
 		}
 
-		Rail::make(self::NS)
-			->on(self::SCAN_SCREEN, self::SETTINGS_SCREEN)
+		Rail::make( self::NS )
+			->on( self::SCAN_SCREEN, self::SETTINGS_SCREEN )
+
 			->upgrade(
-				__('Your host blocks scans? Use the cloud', 'eli-php-compatibility-scanner'),
+				__( 'Do more with Pro', 'eli-php-compatibility-scanner' ),
 				array(
-					__('Cloud scanning that works on any host', 'eli-php-compatibility-scanner'),
-					__('View and download reports', 'eli-php-compatibility-scanner'),
-					__('Priority email support', 'eli-php-compatibility-scanner'),
+					__( 'Scheduled scans after every update', 'eli-php-compatibility-scanner' ),
+					__( 'Email alerts when something needs attention', 'eli-php-compatibility-scanner' ),
+					__( 'Branded client reports', 'eli-php-compatibility-scanner' ),
+					__( 'Detailed scan history', 'eli-php-compatibility-scanner' ),
+					__( 'Priority email support', 'eli-php-compatibility-scanner' ),
 				),
-				self::link(self::PRO_URL, 'upgrade')
+				self::link( self::PRO_URL, 'upgrade' )
 			)
-			->review('eli-php-compatibility-scanner')
+			->review( 'eli-php-compatibility-scanner' )
 
 			->support(
 				'https://wordpress.org/support/plugin/eli-php-compatibility-scanner/',
-				__("Tell us what happened on the support forum, we're glad to help where we can.", 'eli-php-compatibility-scanner')
+				__( "Tell us what happened on the support forum, we're glad to help where we can.", 'eli-php-compatibility-scanner' )
 			)
 			->family(
 				array(
 					array(
 
-						__('Media Cleanup – Scan and Remove Unused Media and Orphan Thumbnails', 'eli-php-compatibility-scanner'),
-						self::link('https://coffeewp.dev/media-cleanup/', 'mediacleanup'),
+						__( 'Media Cleanup – Scan and Remove Unused Media and Orphan Thumbnails', 'eli-php-compatibility-scanner' ),
+						self::link( 'https://coffeewp.dev/media-cleanup/', 'mediacleanup' ),
 					),
 				),
-				self::link('https://coffeewp.dev/plugins/', 'plugins')
+				self::link( 'https://coffeewp.dev/plugins/', 'plugins' )
 			)
-			->byline('CoffeeWP', self::link('https://coffeewp.dev/', 'byline'))
+
+			->card(
+				array(
+					'title'  => __( 'Got an idea?', 'eli-php-compatibility-scanner' ),
+					'url'    => self::link( self::CONTACT_URL, 'feature' ),
+					'label'  => __( 'I would like this plugin to...', 'eli-php-compatibility-scanner' ),
+					'accent' => 'purple',
+					'wide'   => true,
+				)
+			)
+			->byline( 'CoffeeWP', self::link( 'https://coffeewp.dev/', 'byline' ) )
 			->register();
 	}
 
@@ -202,17 +249,16 @@ class Promo
 	 * @param \WP_Screen|null $screen Screen passed by the action, if any.
 	 * @return bool
 	 */
-	private static function is_plugin_screen($screen = null)
-	{
-		if (!$screen instanceof \WP_Screen) {
-			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+	private static function is_plugin_screen( $screen = null ) {
+		if ( ! $screen instanceof \WP_Screen ) {
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		}
 
-		if (!$screen instanceof \WP_Screen || '' === (string) $screen->id) {
+		if ( ! $screen instanceof \WP_Screen || '' === (string) $screen->id ) {
 			return true;
 		}
 
-		return in_array($screen->id, array(self::SCAN_SCREEN, self::SETTINGS_SCREEN), true);
+		return in_array( $screen->id, array( self::SCAN_SCREEN, self::SETTINGS_SCREEN ), true );
 	}
 
 	/**
@@ -228,14 +274,13 @@ class Promo
 	 *
 	 * @return void
 	 */
-	private static function load_lib()
-	{
+	private static function load_lib() {
 		$src = PHPCOMPAT_CHECKER_PLUGIN_DIR . 'lib/coffeewp-admin-promo/src/';
 
-		foreach ((array) glob($src . '*.php') as $file) {
-			$fqcn = 'CoffeeWP\\AdminPromo\\' . basename($file, '.php');
+		foreach ( (array) glob( $src . '*.php' ) as $file ) {
+			$fqcn = 'CoffeeWP\\AdminPromo\\' . basename( $file, '.php' );
 
-			if (!class_exists($fqcn, false)) {
+			if ( ! class_exists( $fqcn, false ) ) {
 				require_once $file;
 			}
 		}
@@ -249,12 +294,11 @@ class Promo
 	 *
 	 * @return void
 	 */
-	public static function render()
-	{
-		if (!class_exists(Rail::class)) {
+	public static function render() {
+		if ( ! class_exists( Rail::class ) ) {
 			return;
 		}
 
-		Rail::get(self::NS)->render();
+		Rail::get( self::NS )->render();
 	}
 }

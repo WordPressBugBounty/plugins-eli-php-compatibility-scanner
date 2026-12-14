@@ -14,9 +14,9 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\BackCompat\BCTokens;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Conditions;
+use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\FunctionDeclarations;
 use PHPCSUtils\Utils\MessageHelper;
 use PHPCSUtils\Utils\Namespaces;
@@ -34,9 +34,10 @@ use PHPCSUtils\Utils\UseStatements;
  * @link https://www.php.net/manual/en/reserved.keywords.php
  *
  * @since 5.5
- * @since 10.0.0 Strictly checks declarations and aliases only.
+ * @since 10.0.0 - Strictly checks declarations and aliases only.
+ *               - This class is now `final`.
  */
-class ForbiddenNamesSniff extends Sniff
+final class ForbiddenNamesSniff extends Sniff
 {
 
     /**
@@ -128,7 +129,10 @@ class ForbiddenNamesSniff extends Sniff
     ];
 
     /**
-     * T_STRING keywords to recognize as forbidden names.
+     * Other keywords to recognize as forbidden names.
+     *
+     * These keywords cannot be used to name a class, interface or trait.
+     * Prior to PHP 8.0, they were also prohibited from being used in namespaces.
      *
      * @since 7.0.8
      * @since 10.0.0 Moved from the ForbiddenNamesAsDeclared sniff to this sniff.
@@ -136,6 +140,8 @@ class ForbiddenNamesSniff extends Sniff
      * @var array<string, string>
      */
     protected $otherForbiddenNames = [
+        'parent'   => '5.0',
+        'self'     => '5.0',
         'null'     => '7.0',
         'true'     => '7.0',
         'false'    => '7.0',
@@ -151,7 +157,7 @@ class ForbiddenNamesSniff extends Sniff
     ];
 
     /**
-     * T_STRING keywords to recognize as soft reserved names.
+     * Keywords to recognize as soft reserved names.
      *
      * Using any of these keywords to name a class, interface, trait or namespace
      * is highly discouraged since they may be used in future versions of PHP.
@@ -220,6 +226,7 @@ class ForbiddenNamesSniff extends Sniff
         \T_FUNCTION,
         \T_CONST,
         \T_STRING, // Function calls to `define()`.
+        \T_NAME_FULLY_QUALIFIED, // FQN function calls to `define()`.
         \T_USE,
         \T_ANON_CLASS, // Only for a specific tokenizer issue.
     ];
@@ -330,6 +337,10 @@ class ForbiddenNamesSniff extends Sniff
                 $this->processString($phpcsFile, $stackPtr);
                 return;
 
+            case \T_NAME_FULLY_QUALIFIED:
+                $this->processString($phpcsFile, $stackPtr);
+                return;
+
             case \T_USE:
                 $type = UseStatements::getType($phpcsFile, $stackPtr);
 
@@ -353,7 +364,7 @@ class ForbiddenNamesSniff extends Sniff
                  * and the 'conditions' aren't always correctly set, so we need to do an additional check for
                  * the last condition potentially being a previous trait T_USE.
                  */
-                $traitScopes = BCTokens::ooScopeTokens();
+                $traitScopes = Tokens::$ooScopeTokens;
                 unset($traitScopes[\T_INTERFACE]);
 
                 if (Conditions::hasCondition($phpcsFile, $stackPtr, $traitScopes) === false) {
@@ -477,11 +488,9 @@ class ForbiddenNamesSniff extends Sniff
                         $this->checkOtherName($phpcsFile, $i, $part, 'namespace declaration');
                     }
                 }
-            } else {
-                if ($this->isKeywordReservedPriorToPHP8($tokens[$i]['content']) === true) {
-                    $this->checkName($phpcsFile, $i, $tokens[$i]['content']);
-                    $this->checkOtherName($phpcsFile, $i, $tokens[$i]['content'], 'namespace declaration');
-                }
+            } elseif ($this->isKeywordReservedPriorToPHP8($tokens[$i]['content']) === true) {
+                $this->checkName($phpcsFile, $i, $tokens[$i]['content']);
+                $this->checkOtherName($phpcsFile, $i, $tokens[$i]['content'], 'namespace declaration');
             }
         }
     }
@@ -623,17 +632,31 @@ class ForbiddenNamesSniff extends Sniff
      */
     protected function processConstDeclaration(File $phpcsFile, $stackPtr)
     {
-        $namePtr = $phpcsFile->findNext(Tokens::$emptyTokens, ($stackPtr + 1), null, true);
-        if ($namePtr === false) {
-            // Live coding or parse error.
-            return;
-        }
+        $tokens       = $phpcsFile->getTokens();
+        $isOOConstant = Scopes::isOOConstant($phpcsFile, $stackPtr);
 
-        $tokens = $phpcsFile->getTokens();
-        $name   = $tokens[$namePtr]['content'];
-        $nameLc = \strtolower($name);
-        if (isset($this->invalidNames[$nameLc]) === false) {
-            return;
+        if ($isOOConstant === false) {
+            // Non-class constant declared using the "const" keyword.
+            $namePtr = $phpcsFile->findNext(Tokens::$emptyTokens, ($stackPtr + 1), null, true);
+            if ($namePtr === false) {
+                // Live coding or parse error.
+                return;
+            }
+
+            $name   = $tokens[$namePtr]['content'];
+            $nameLc = \strtolower($name);
+            if (isset($this->invalidNames[$nameLc]) === false) {
+                return;
+            }
+        } else {
+            // Class constants can be typed since PHP 8.3, so handle these separately.
+            $properties = Constants::getProperties($phpcsFile, $stackPtr);
+            $namePtr    = $properties['name_token'];
+            $name       = $tokens[$namePtr]['content'];
+            $nameLc     = \strtolower($name);
+            if (isset($this->invalidNames[$nameLc]) === false) {
+                return;
+            }
         }
 
         /*
@@ -645,7 +668,7 @@ class ForbiddenNamesSniff extends Sniff
          * when used as OO constant names, as they are not problematic in PHP < 7.0.
          */
         if ($nameLc !== 'class'
-            && Scopes::isOOConstant($phpcsFile, $stackPtr) === true
+            && $isOOConstant === true
             && (ScannedCode::shouldRunOnOrBelow('5.6') === false
                 || ($this->invalidNames[$nameLc] !== 'all'
                 && \version_compare($this->invalidNames[$nameLc], '7.0', '>=')))
@@ -662,6 +685,7 @@ class ForbiddenNamesSniff extends Sniff
      * @since 5.5
      * @since 10.0.0 - Removed the $tokens parameter.
      *               - Visibility changed from `public` to `protected`.
+     *               - Now also handles T_NAME_FULLY_QUALIFIED tokens for PHPCS 4.x support.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $stackPtr  The position of the current token in the
@@ -674,7 +698,7 @@ class ForbiddenNamesSniff extends Sniff
         $tokens = $phpcsFile->getTokens();
 
         // Look for function calls to `define()`.
-        if (\strtolower($tokens[$stackPtr]['content']) !== 'define') {
+        if (\strtolower(\ltrim($tokens[$stackPtr]['content'], '\\')) !== 'define') {
             return;
         }
 

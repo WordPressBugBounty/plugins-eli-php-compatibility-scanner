@@ -34,9 +34,10 @@ use PHPCSUtils\Utils\Context;
  *
  * @since 7.1.4
  * @since 7.1.5  Removed the incorrect checks against invalid usage of the constant.
- * @since 10.0.0 Now differentiates between Name::class (PHP 5.5+) and $obj::class (PHP 8.0+).
+ * @since 10.0.0 - Now differentiates between Name::class (PHP 5.5+) and $obj::class (PHP 8.0+).
+ *               - This class is now `final`.
  */
-class NewMagicClassConstantSniff extends Sniff
+final class NewMagicClassConstantSniff extends Sniff
 {
 
     /**
@@ -98,7 +99,7 @@ class NewMagicClassConstantSniff extends Sniff
 
         $preSubjectPtr = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($subjectPtr - 1), null, true);
         if (isset(Collections::ooHierarchyKeywords()[$tokens[$subjectPtr]['code']]) === true
-            || ($tokens[$subjectPtr]['code'] === \T_STRING
+            || (isset(Collections::namespacedNameTokens()[$tokens[$subjectPtr]['code']]) === true
                 && isset(Collections::objectOperators()[$tokens[$preSubjectPtr]['code']]) === false)
         ) {
             // This is a syntax which is supported on PHP 5.5 and higher.

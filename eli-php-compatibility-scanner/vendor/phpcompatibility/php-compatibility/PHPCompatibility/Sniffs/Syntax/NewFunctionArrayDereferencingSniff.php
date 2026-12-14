@@ -36,9 +36,10 @@ use PHPCSUtils\Tokens\Collections;
  *            to allow re-use of the logic by the PHP 7.4 RemovedCurlyBraceArrayAccess sniff.}
  *
  * @since 7.0.0
- * @since 9.3.0 Now also detects dereferencing using curly braces.
+ * @since 9.3.0  Now also detects dereferencing using curly braces.
+ * @since 10.0.0 This class is now `final`.
  */
-class NewFunctionArrayDereferencingSniff extends Sniff
+final class NewFunctionArrayDereferencingSniff extends Sniff
 {
 
     /**
@@ -50,7 +51,7 @@ class NewFunctionArrayDereferencingSniff extends Sniff
      */
     public function register()
     {
-        return [\T_STRING];
+        return Collections::nameTokens();
     }
 
     /**
@@ -80,7 +81,7 @@ class NewFunctionArrayDereferencingSniff extends Sniff
 
         foreach ($dereferencing as $openBrace => $closeBrace) {
             if ($supports53 === true
-                && $tokens[$openBrace]['type'] === 'T_OPEN_SQUARE_BRACKET'
+                && $tokens[$openBrace]['code'] === \T_OPEN_SQUARE_BRACKET
             ) {
                 $phpcsFile->addError(
                     'Function array dereferencing is not present in PHP version 5.3 or earlier',
@@ -92,7 +93,7 @@ class NewFunctionArrayDereferencingSniff extends Sniff
             }
 
             // PHP 7.0 function array dereferencing using curly braces.
-            if ($tokens[$openBrace]['type'] === 'T_OPEN_CURLY_BRACKET') {
+            if ($tokens[$openBrace]['code'] === \T_OPEN_CURLY_BRACKET) {
                 $phpcsFile->addError(
                     'Function array dereferencing using curly braces is not present in PHP version 5.6 or earlier',
                     $openBrace,
@@ -131,28 +132,30 @@ class NewFunctionArrayDereferencingSniff extends Sniff
             return [];
         }
 
-        // Is this T_STRING really a function or method call ?
-        $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($stackPtr - 1), null, true);
-        if ($prevToken !== false
-            && isset(Collections::objectOperators()[$tokens[$prevToken]['code']]) === false
-        ) {
-            if ($tokens[$prevToken]['code'] === \T_BITWISE_AND) {
-                // This may be a function declared by reference.
-                $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($prevToken - 1), null, true);
-            }
+        // Is this token really a function or method call ?
+        if ($tokens[$stackPtr]['code'] === \T_STRING) {
+            $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($stackPtr - 1), null, true);
+            if ($prevToken !== false
+                && isset(Collections::objectOperators()[$tokens[$prevToken]['code']]) === false
+            ) {
+                if ($tokens[$prevToken]['code'] === \T_BITWISE_AND) {
+                    // This may be a function declared by reference.
+                    $prevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($prevToken - 1), null, true);
+                }
 
-            $ignore = [
-                \T_FUNCTION  => true,
-                \T_CONST     => true,
-                \T_USE       => true,
-                \T_NEW       => true,
-                \T_CLASS     => true,
-                \T_INTERFACE => true,
-            ];
+                $ignore = [
+                    \T_FUNCTION  => true,
+                    \T_CONST     => true,
+                    \T_USE       => true,
+                    \T_NEW       => true,
+                    \T_CLASS     => true,
+                    \T_INTERFACE => true,
+                ];
 
-            if (isset($ignore[$tokens[$prevToken]['code']]) === true) {
-                // Not a call to a PHP function or method.
-                return [];
+                if (isset($ignore[$tokens[$prevToken]['code']]) === true) {
+                    // Not a call to a PHP function or method.
+                    return [];
+                }
             }
         }
 
@@ -165,8 +168,8 @@ class NewFunctionArrayDereferencingSniff extends Sniff
                 break;
             }
 
-            if ($tokens[$nextNonEmpty]['type'] === 'T_OPEN_SQUARE_BRACKET'
-                || $tokens[$nextNonEmpty]['type'] === 'T_OPEN_CURLY_BRACKET' // PHP 7.0+.
+            if ($tokens[$nextNonEmpty]['code'] === \T_OPEN_SQUARE_BRACKET
+                || $tokens[$nextNonEmpty]['code'] === \T_OPEN_CURLY_BRACKET // PHP 7.0+.
             ) {
                 if (isset($tokens[$nextNonEmpty]['bracket_closer']) === false) {
                     // Live coding or parse error.

@@ -10,7 +10,6 @@
 
 namespace PHPCompatibility\Sniffs\Syntax;
 
-use PHPCompatibility\Helpers\MiscHelper;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHPCompatibility\Sniffs\Syntax\NewArrayStringDereferencingSniff;
@@ -18,6 +17,7 @@ use PHPCompatibility\Sniffs\Syntax\NewClassMemberAccessSniff;
 use PHPCompatibility\Sniffs\Syntax\NewFunctionArrayDereferencingSniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Tokens\Collections;
 
 /**
  * Using the curly brace syntax to access array or string offsets has been deprecated in PHP 7.4
@@ -30,8 +30,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * @link https://wiki.php.net/rfc/deprecate_curly_braces_array_access
  *
  * @since 9.3.0
+ * @since 10.0.0 This class is now `final`.
  */
-class RemovedCurlyBraceArrayAccessSniff extends Sniff
+final class RemovedCurlyBraceArrayAccessSniff extends Sniff
 {
 
     /**
@@ -114,9 +115,10 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
         $targets = [
             [
                 \T_VARIABLE,
-                \T_STRING, // Constants.
             ],
         ];
+
+        $targets[] = Collections::nameTokens(); // Constants.
 
         // Registers T_ARRAY, T_OPEN_SHORT_ARRAY and T_CONSTANT_ENCAPSED_STRING.
         $additionalTargets                        = $this->newArrayStringDereferencing->register();
@@ -128,7 +130,7 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
         $this->newClassMemberAccessTargets = \array_flip($additionalTargets);
         $targets[]                         = $additionalTargets;
 
-        // Registers T_STRING.
+        // Registers Collections::nameTokens().
         $additionalTargets = $this->newFunctionArrayDereferencing->register();
         $this->newFunctionArrayDereferencingTargets = \array_flip($additionalTargets);
         $targets[] = $additionalTargets;
@@ -177,7 +179,7 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
             $braces = $this->newFunctionArrayDereferencing->isFunctionArrayDereferencing($phpcsFile, $stackPtr);
         }
 
-        if (empty($braces) && $tokens[$stackPtr]['code'] === \T_STRING) {
+        if (empty($braces) && isset(Collections::nameTokens()[$tokens[$stackPtr]['code']])) {
             $braces = $this->isConstantArrayAccess($phpcsFile, $stackPtr);
         }
 
@@ -298,7 +300,7 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
 
 
     /**
-     * Determine whether a T_STRING is a constant being dereferenced using curly brace syntax.
+     * Determine whether a name token is a constant being dereferenced using curly brace syntax.
      *
      * {@internal Note: the first braces for array access to a constant, for some unknown reason,
      *            can never be curlies, but have to be square brackets.
@@ -318,12 +320,6 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
     {
         $tokens       = $phpcsFile->getTokens();
         $prevNonEmpty = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($stackPtr - 1), null, true);
-
-        if (MiscHelper::isUseOfGlobalConstant($phpcsFile, $stackPtr) === false
-            && $tokens[$prevNonEmpty]['code'] !== \T_DOUBLE_COLON // Class constant access.
-        ) {
-            return [];
-        }
 
         $nextNonEmpty = $phpcsFile->findNext(Tokens::$emptyTokens, ($stackPtr + 1), null, true);
         if ($nextNonEmpty === false) {
@@ -363,7 +359,7 @@ class RemovedCurlyBraceArrayAccessSniff extends Sniff
 
                 $braces[$current] = $tokens[$current]['bracket_closer'];
 
-                // Continue, just in case there is nested access using curly braces, i.e. `$a{$i}{$j};`.
+                // Continue, just in case there is nested access using curly braces, i.e. `FOO[$a]{$i}{$j};`.
                 $current = $tokens[$current]['bracket_closer'];
                 continue;
             }

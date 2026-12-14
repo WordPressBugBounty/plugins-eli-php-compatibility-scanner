@@ -34,8 +34,9 @@ use PHPCSUtils\Utils\Numbers;
  * @since 7.0.8  This sniff now throws a warning instead of an error for invalid binary integers.
  * @since 10.0.0 - The sniff has been moved from the `Miscellaneous` category to `Numbers`.
  *               - The check for hexadecimal numeric strings has been split off to its own sniff.
+ *               - This class is now `final`.
  */
-class ValidIntegersSniff extends Sniff
+final class ValidIntegersSniff extends Sniff
 {
 
     /**
@@ -170,8 +171,8 @@ class ValidIntegersSniff extends Sniff
     {
         // For invalid explicit octal, we need to also check the next token.
         if (($numberInfo['content'] === '0'
-             && \strtolower($tokens[($stackPtr + 1)]['content'][0]) === 'o')
-             || \stripos($numberInfo['content'], '0o') === 0
+            && \strtolower($tokens[($stackPtr + 1)]['content'][0]) === 'o')
+            || \stripos($numberInfo['content'], '0o') === 0
         ) {
             if (\preg_match('`^(?:[o_][0-7_]*)?[8-9]+[_0-9]*$`iD', $tokens[($stackPtr + 1)]['content']) === 1) {
                 return $tokens[$stackPtr]['content'] . $tokens[($stackPtr + 1)]['content'];

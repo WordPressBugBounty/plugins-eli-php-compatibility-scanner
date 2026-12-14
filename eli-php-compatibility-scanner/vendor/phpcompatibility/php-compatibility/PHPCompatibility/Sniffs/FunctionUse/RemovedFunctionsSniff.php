@@ -30,9 +30,10 @@ use PHPCSUtils\Utils\MessageHelper;
  *               `Generic.PHP.ForbiddenFunctions` sniff.
  * @since 7.1.0  Now extends the `AbstractRemovedFeatureSniff` instead of the base `Sniff` class.
  * @since 9.0.0  Renamed from `DeprecatedFunctionsSniff` to `RemovedFunctionsSniff`.
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionDeprecatedRemovedFeatureTrait`.
+ *               - This class is now `final`.
  */
-class RemovedFunctionsSniff extends Sniff
+final class RemovedFunctionsSniff extends Sniff
 {
     use ComplexVersionDeprecatedRemovedFeatureTrait;
 
@@ -2969,6 +2970,7 @@ class RemovedFunctionsSniff extends Sniff
         'datefmt_set_timezone_id' => [
             '5.5'         => false,
             '7.0'         => true,
+            'extension'   => 'datetime',
             'alternative' => 'IntlDateFormatter::setTimeZone()',
         ],
         'mcrypt_ecb' => [
@@ -5014,48 +5016,53 @@ class RemovedFunctionsSniff extends Sniff
 
         'date_sunrise' => [
             '8.1'         => false,
+            'extension'   => 'datetime',
             'alternative' => 'date_sun_info()',
         ],
         'date_sunset' => [
             '8.1'         => false,
+            'extension'   => 'datetime',
             'alternative' => 'date_sun_info()',
         ],
         'strptime' => [
             '8.1'         => false,
+            'extension'   => 'datetime',
             'alternative' => 'date_parse_from_format() or IntlDateFormatter::parse()',
         ],
         'strftime' => [
             '8.1'         => false,
+            'extension'   => 'datetime',
             'alternative' => 'date() or IntlDateFormatter::format()',
         ],
         'gmstrftime' => [
             '8.1'         => false,
+            'extension'   => 'datetime',
             'alternative' => 'date() or IntlDateFormatter::format()',
         ],
         'mhash_count' => [
             '8.1'         => false,
             'alternative' => 'the hash_*() functions',
-            'extension'   => 'hash',
+            'extension'   => 'mhash',
         ],
         'mhash_get_block_size' => [
             '8.1'         => false,
             'alternative' => 'the hash_*() functions',
-            'extension'   => 'hash',
+            'extension'   => 'mhash',
         ],
         'mhash_get_hash_name' => [
             '8.1'         => false,
             'alternative' => 'the hash_*() functions',
-            'extension'   => 'hash',
+            'extension'   => 'mhash',
         ],
         'mhash_keygen_s2k' => [
             '8.1'         => false,
             'alternative' => 'the hash_*() functions',
-            'extension'   => 'hash',
+            'extension'   => 'mhash',
         ],
         'mhash' => [
             '8.1'         => false,
             'alternative' => 'the hash_*() functions',
-            'extension'   => 'hash',
+            'extension'   => 'mhash',
         ],
         'odbc_result_all' => [
             '8.1'       => false,
@@ -5694,6 +5701,37 @@ class RemovedFunctionsSniff extends Sniff
             'alternative' => 'a fully formed callback in a xml_set_*_handler() function',
             'extension'   => 'xml',
         ],
+
+        'curl_close' => [
+            '8.5'       => false,
+            'extension' => 'curl',
+        ],
+        'curl_share_close' => [
+            '8.5'       => false,
+            'extension' => 'curl',
+        ],
+        'finfo_close' => [
+            '8.5'       => false,
+            'extension' => 'fileinfo',
+        ],
+        'imagedestroy' => [
+            '8.5'       => false,
+            'extension' => 'gd',
+        ],
+        'mysqli_execute' => [
+            '8.5'         => false,
+            'alternative' => 'mysqli_stmt_execute()',
+            'extension'   => 'mysqli',
+        ],
+        'socket_set_timeout' => [
+            '8.5'         => false,
+            'alternative' => 'stream_set_timeout()',
+            'extension'   => 'streams',
+        ],
+        'xml_parser_free' => [
+            '8.5'       => false,
+            'extension' => 'xml',
+        ],
     ];
 
 
@@ -5709,7 +5747,10 @@ class RemovedFunctionsSniff extends Sniff
         // Handle case-insensitivity of function names.
         $this->removedFunctions = \array_change_key_case($this->removedFunctions, \CASE_LOWER);
 
-        return [\T_STRING];
+        return [
+            \T_STRING,
+            \T_NAME_FULLY_QUALIFIED,
+        ];
     }
 
 
@@ -5728,7 +5769,7 @@ class RemovedFunctionsSniff extends Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        $function   = $tokens[$stackPtr]['content'];
+        $function   = \ltrim($tokens[$stackPtr]['content'], '\\');
         $functionLc = \strtolower($function);
 
         if (isset($this->removedFunctions[$functionLc]) === false) {
@@ -5751,7 +5792,9 @@ class RemovedFunctionsSniff extends Sniff
             // Not a call to a PHP function.
             return;
 
-        } elseif ($tokens[$prevToken]['code'] === \T_NS_SEPARATOR) {
+        } elseif ($tokens[$stackPtr]['code'] === \T_STRING
+            && $tokens[$prevToken]['code'] === \T_NS_SEPARATOR
+        ) {
             $prevPrevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($prevToken - 1), null, true);
             if ($tokens[$prevPrevToken]['code'] === \T_STRING
                 || $tokens[$prevPrevToken]['code'] === \T_NAMESPACE

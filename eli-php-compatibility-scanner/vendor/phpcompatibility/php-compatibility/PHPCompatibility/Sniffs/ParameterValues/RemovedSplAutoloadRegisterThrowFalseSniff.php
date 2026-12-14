@@ -28,7 +28,7 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * @since 10.0.0
  */
-class RemovedSplAutoloadRegisterThrowFalseSniff extends AbstractFunctionCallParameterSniff
+final class RemovedSplAutoloadRegisterThrowFalseSniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -74,7 +74,8 @@ class RemovedSplAutoloadRegisterThrowFalseSniff extends AbstractFunctionCallPara
             return;
         }
 
-        if ($targetParam['clean'] !== 'false') {
+        $cleanValueLc = \strtolower($targetParam['clean']);
+        if ($cleanValueLc !== 'false' && $cleanValueLc !== '\false') {
             return;
         }
 

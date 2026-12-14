@@ -13,6 +13,7 @@ namespace PHPCompatibility\Helpers;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Exceptions\ValueError;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Arrays;
 use PHPCSUtils\Utils\GetTokensAsString;
@@ -70,7 +71,7 @@ trait PCRERegexTrait
      *
      * @throws \PHP_CodeSniffer\Exceptions\RuntimeException If the $paramInfo passed is invalid.
      */
-    public function getRegexPatternsFromParameter(File $phpcsFile, $functionName, array $paramInfo)
+    final public function getRegexPatternsFromParameter(File $phpcsFile, $functionName, array $paramInfo)
     {
         if (isset($paramInfo['start'], $paramInfo['end']) === false) {
             throw new RuntimeException(
@@ -147,7 +148,7 @@ trait PCRERegexTrait
      *
      * @throws \PHP_CodeSniffer\Exceptions\RuntimeException If the $patternInfo passed is invalid.
      */
-    protected function getRegexModifiers(File $phpcsFile, array $patternInfo)
+    final protected function getRegexModifiers(File $phpcsFile, array $patternInfo)
     {
         if (isset($patternInfo['start'], $patternInfo['end']) === false) {
             throw new RuntimeException(
@@ -192,7 +193,7 @@ trait PCRERegexTrait
                 }
 
                 $regex .= \trim($content);
-            } catch (RuntimeException $e) {
+            } catch (ValueError $e) {
                 // Ignore. Subsequent line of a multi-line double quoted text string.
             }
         }

@@ -14,7 +14,9 @@ use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Tokens\Collections;
+use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\FunctionDeclarations;
+use PHPCSUtils\Utils\ObjectDeclarations;
 use PHPCSUtils\Utils\Scopes;
 
 /**
@@ -60,14 +62,14 @@ abstract class AbstractInitialValueSniff extends Sniff
     {
         $targets = [
             // Constant declarations.
-            \T_CONST    => \T_CONST,
-
-            // Property declarations.
-            \T_VARIABLE => \T_VARIABLE,
+            \T_CONST  => \T_CONST,
 
             // Static variable declarations.
-            \T_STATIC   => \T_STATIC,
+            \T_STATIC => \T_STATIC,
         ];
+
+        // Property declarations.
+        $targets += Collections::ooPropertyScopes();
 
         // Function parameters.
         $targets += Collections::functionDeclarationTokens();
@@ -133,46 +135,66 @@ abstract class AbstractInitialValueSniff extends Sniff
                 $this->processInitialValue($phpcsFile, $param['token'], $param['default_token'], $defaultEnd, $type);
             }
 
-            /*
-             * No need for the sniff to be triggered by the T_VARIABLEs in the function
-             * definition as we've already examined them above, so let's skip over them.
-             */
-            return $parenthesisCloser;
+            if (isset($tokens[$stackPtr]['scope_opener'])) {
+                // Skip over the declaration, no need to trigger the sniff for a "static" return type.
+                return $tokens[$stackPtr]['scope_opener'];
+            }
+
+            return;
         }
 
         /*
-         * Handle default values for constants/properties/static variables.
+         * Handle default values for OO properties.
          */
-        $endOfStatement = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], ($stackPtr + 1));
+        if (isset(Collections::ooPropertyScopes()[$tokens[$stackPtr]['code']])) {
+            $ooProperties = ObjectDeclarations::getDeclaredProperties($phpcsFile, $stackPtr);
+            if (empty($ooProperties)) {
+                return;
+            }
+
+            foreach ($ooProperties as $variableToken) {
+                if (Scopes::isOOProperty($phpcsFile, $variableToken) === false) {
+                    // Skip constructor promoted properties. Those are handled via the function declaration token.
+                    continue;
+                }
+
+                $end = $this->findEndOfCurrentDeclaration($phpcsFile, $variableToken, $phpcsFile->numTokens);
+                $this->processSubStatement($phpcsFile, $variableToken, $end, 'property');
+            }
+
+            return;
+        }
+
+        /*
+         * Handle default values for constants/static variables.
+         */
+        $start          = ($stackPtr + 1);
+        $endOfStatement = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], $start);
         if ($endOfStatement === false) {
             // No semi-colon - live coding.
             return;
         }
 
-        $type = 'const';
+        // If this is a potentially typed class constant, we need to skip over the type.
+        if ($tokens[$stackPtr]['code'] === \T_CONST) {
+            $type = 'const';
 
-        // Filter out non-property declarations.
-        if ($tokens[$stackPtr]['code'] === \T_VARIABLE) {
-            if (Scopes::isOOProperty($phpcsFile, $stackPtr) === false) {
-                return;
+            if (Scopes::isOOConstant($phpcsFile, $stackPtr) === true) {
+                $constProperties = Constants::getProperties($phpcsFile, $stackPtr);
+                $start           = ($constProperties['name_token'] - 1);
             }
-
-            $type = 'property';
-
-            // Move back one token to have the same starting point as the others.
-            $stackPtr = ($stackPtr - 1);
         }
 
         // Filter out late static binding, class properties, static closures and arrow function and static return types.
         if ($tokens[$stackPtr]['code'] === \T_STATIC) {
-            $next = $phpcsFile->findNext(Tokens::$emptyTokens, ($stackPtr + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::$emptyTokens, $start, null, true);
             if ($next === false || $tokens[$next]['code'] !== \T_VARIABLE) {
                 // Not a static variable declaration. Bow out.
                 return;
             }
 
             if (Scopes::isOOProperty($phpcsFile, $next) === true) {
-                // Class properties are examined based on the T_VARIABLE token.
+                // Class properties are examined based on the OO token.
                 return;
             }
             unset($next);
@@ -181,13 +203,12 @@ abstract class AbstractInitialValueSniff extends Sniff
         }
 
         // Examine each variable/constant in multi-declarations.
-        $start = ($stackPtr + 1);
         do {
             $end   = $this->findEndOfCurrentDeclaration($phpcsFile, $start, $endOfStatement);
             $start = $phpcsFile->findNext(Tokens::$emptyTokens, $start, $end, true);
             if ($start === false
                 || ($tokens[$stackPtr]['code'] === \T_CONST && $tokens[$start]['code'] !== \T_STRING)
-                || ($tokens[$stackPtr]['code'] !== \T_CONST && $tokens[$start]['code'] !== \T_VARIABLE)
+                || ($tokens[$stackPtr]['code'] === \T_STATIC && $tokens[$start]['code'] !== \T_VARIABLE)
             ) {
                 // Shouldn't be possible, skip over the problematic part of the statement.
                 $start = ($end + 1);

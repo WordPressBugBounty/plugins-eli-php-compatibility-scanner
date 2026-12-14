@@ -14,7 +14,6 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\BackCompat\BCTokens;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\MessageHelper;
 use PHPCSUtils\Utils\PassedParameters;
@@ -30,10 +29,11 @@ use PHPCSUtils\Utils\PassedParameters;
  * @link https://www.php.net/manual/en/language.references.pass.php
  *
  * @since 5.5
- * @since 7.0.8 This sniff now throws a warning (deprecated) or an error (removed) depending
- *              on the `testVersion` set. Previously it would always throw an error.
+ * @since 7.0.8  This sniff now throws a warning (deprecated) or an error (removed) depending
+ *               on the `testVersion` set. Previously it would always throw an error.
+ * @since 10.0.0 This class is now `final`.
  */
-class ForbiddenCallTimePassByReferenceSniff extends Sniff
+final class ForbiddenCallTimePassByReferenceSniff extends Sniff
 {
 
     /**
@@ -56,12 +56,9 @@ class ForbiddenCallTimePassByReferenceSniff extends Sniff
      */
     public function register()
     {
-        $this->assignOrCompare = BCTokens::assignmentTokens() + BCTokens::equalityTokens();
+        $this->assignOrCompare = Tokens::$assignmentTokens + Tokens::$equalityTokens;
 
-        return [
-            \T_STRING,
-            \T_VARIABLE,
-        ];
+        return Collections::functionCallTokens();
     }
 
     /**
@@ -176,7 +173,7 @@ class ForbiddenCallTimePassByReferenceSniff extends Sniff
             }
 
             // Ignore anything within long array definition brackets.
-            if ($tokens[$nextVariable]['type'] === 'T_ARRAY'
+            if ($tokens[$nextVariable]['code'] === \T_ARRAY
                 && isset($tokens[$nextVariable]['parenthesis_closer'])
             ) {
                 // Skip forward to the end of the short array definition.
@@ -185,7 +182,7 @@ class ForbiddenCallTimePassByReferenceSniff extends Sniff
             }
 
             // Ignore anything within short array definition brackets.
-            if ($tokens[$nextVariable]['type'] === 'T_OPEN_SHORT_ARRAY'
+            if ($tokens[$nextVariable]['code'] === \T_OPEN_SHORT_ARRAY
                 && isset($tokens[$nextVariable]['bracket_closer'])
             ) {
                 // Skip forward to the end of the short array definition.
@@ -194,8 +191,8 @@ class ForbiddenCallTimePassByReferenceSniff extends Sniff
             }
 
             // Skip past closures and arrow functions passed as function parameters.
-            if (($tokens[$nextVariable]['type'] === 'T_CLOSURE'
-                || $tokens[$nextVariable]['type'] === 'T_FN')
+            if (($tokens[$nextVariable]['code'] === \T_CLOSURE
+                || $tokens[$nextVariable]['code'] === \T_FN)
                 && isset($tokens[$nextVariable]['scope_closer'])
             ) {
                 // Skip forward to the end of the closure/arrow function declaration.

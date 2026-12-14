@@ -14,7 +14,7 @@ use PHPCompatibility\AbstractFunctionCallParameterSniff;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\BackCompat\BCTokens;
+use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
@@ -26,8 +26,9 @@ use PHPCSUtils\Utils\PassedParameters;
  * @link https://www.php.net/manual/en/function.strip-tags.php
  *
  * @since 9.3.0
+ * @since 10.0.0 This class is now `final`.
  */
-class NewStripTagsAllowableTagsArraySniff extends AbstractFunctionCallParameterSniff
+final class NewStripTagsAllowableTagsArraySniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -112,14 +113,14 @@ class NewStripTagsAllowableTagsArraySniff extends AbstractFunctionCallParameterS
 
             foreach ($items as $item) {
                 for ($i = $item['start']; $i <= $item['end']; $i++) {
-                    if ($tokens[$i]['code'] === \T_STRING
+                    if (isset(Collections::namespacedNameTokens()[$tokens[$i]['code']]) === true
                         || $tokens[$i]['code'] === \T_VARIABLE
                     ) {
                         // Variable, constant, function call. Ignore complete item as undetermined.
                         break;
                     }
 
-                    if (isset(BCTokens::textStringTokens()[$tokens[$i]['code']]) === true
+                    if (isset(Tokens::$textStringTokens[$tokens[$i]['code']]) === true
                         && \strpos($tokens[$i]['content'], '>') !== false
                     ) {
                         $phpcsFile->addWarning(

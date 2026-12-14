@@ -14,8 +14,12 @@ use PHPCompatibility\Helpers\ComplexVersionNewFeatureTrait;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
+use PHPCSUtils\Exceptions\ValueError;
+use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\FunctionDeclarations;
-use PHPCSUtils\Utils\Scopes;
+use PHPCSUtils\Utils\ObjectDeclarations;
+use PHPCSUtils\Utils\Parentheses;
+use PHPCSUtils\Utils\TypeString;
 use PHPCSUtils\Utils\Variables;
 
 /**
@@ -41,8 +45,9 @@ use PHPCSUtils\Utils\Variables;
  * @link https://wiki.php.net/rfc/dnf_types
  *
  * @since 9.2.0
+ * @since 10.0.0 This class is now `final`.
  */
-class NewTypedPropertiesSniff extends Sniff
+final class NewTypedPropertiesSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -139,10 +144,7 @@ class NewTypedPropertiesSniff extends Sniff
      */
     public function register()
     {
-        return [
-            \T_VARIABLE,
-            \T_FUNCTION,
-        ];
+        return Collections::ooPropertyScopes();
     }
 
     /**
@@ -160,46 +162,56 @@ class NewTypedPropertiesSniff extends Sniff
      */
     public function process(File $phpcsFile, $stackPtr)
     {
-        $tokens = $phpcsFile->getTokens();
+        $tokens         = $phpcsFile->getTokens();
+        $ooProperties   = ObjectDeclarations::getDeclaredProperties($phpcsFile, $stackPtr);
+        $endOfStatement = false;
 
-        if ($tokens[$stackPtr]['code'] === \T_VARIABLE) {
-            if (Scopes::isOOProperty($phpcsFile, $stackPtr) === false) {
-                // Not a class property.
-                return;
+        foreach ($ooProperties as $varToken) {
+            if ($endOfStatement !== false && $varToken < $endOfStatement) {
+                // Don't throw the same error multiple times for multi-property declarations.
+                // Also skip over any other constructor promoted properties.
+                continue;
             }
 
-            $properties = Variables::getMemberProperties($phpcsFile, $stackPtr);
+            try {
+                $properties = Variables::getMemberProperties($phpcsFile, $varToken);
+            } catch (ValueError $e) {
+                // This must be constructor property promotion.
+                // Ignore for now and skip over any other promoted properties, these will be handled via the constructor.
+                $deepestOpen = Parentheses::getLastOpener($phpcsFile, $varToken);
+                if ($deepestOpen !== false
+                    && $stackPtr < $deepestOpen
+                    && Parentheses::isOwnerIn($phpcsFile, $deepestOpen, \T_FUNCTION)
+                    && isset($tokens[$deepestOpen]['parenthesis_closer'])
+                ) {
+                    $endOfStatement = $tokens[$deepestOpen]['parenthesis_closer'];
+                }
+
+                continue;
+            }
+
             if ($properties['type'] === '') {
                 // Not a typed property.
-                return;
+                continue;
             }
 
             $this->checkType($phpcsFile, $properties['type_token'], $properties);
 
-            $endOfStatement = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], ($stackPtr + 1));
-            if ($endOfStatement !== false) {
-                // Don't throw the same error multiple times for multi-property declarations.
-                return ($endOfStatement + 1);
-            }
-
-            return;
+            $endOfStatement = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], ($varToken + 1));
         }
 
         /*
-         * This must be a function declaration. Let's check for constructor property promotion.
+         * Now, let's check for typed properties in constructor property promotion.
          */
-        if (Scopes::isOOMethod($phpcsFile, $stackPtr) === false) {
-            // Global function.
+        $ooMethods   = ObjectDeclarations::getDeclaredMethods($phpcsFile, $stackPtr);
+        $ooMethodsLC = \array_change_key_case($ooMethods, \CASE_LOWER);
+
+        if (isset($ooMethodsLC['__construct']) === false) {
+            // OO construct doesn't declare a `__construct()` method.
             return;
         }
 
-        $functionName = FunctionDeclarations::getName($phpcsFile, $stackPtr);
-        if (\strtolower($functionName) !== '__construct') {
-            // Not a class constructor.
-            return;
-        }
-
-        $parameters = FunctionDeclarations::getParameters($phpcsFile, $stackPtr);
+        $parameters = FunctionDeclarations::getParameters($phpcsFile, $ooMethodsLC['__construct']);
         foreach ($parameters as $param) {
             if (empty($param['property_visibility']) === true) {
                 // Not property promotion.
@@ -208,7 +220,7 @@ class NewTypedPropertiesSniff extends Sniff
 
             if ($param['type_hint'] === '') {
                 // Not a typed property.
-                return;
+                continue;
             }
 
             // Juggle some of the array entries to what it expected for properties.
@@ -238,8 +250,6 @@ class NewTypedPropertiesSniff extends Sniff
     protected function checkType(File $phpcsFile, $typeToken, $typeInfo)
     {
         $origType = $typeInfo['type'];
-        $type     = \ltrim($origType, '?'); // Trim off potential nullability.
-        $type     = \strtolower($type);
 
         $errorSuffix = '';
         if (isset($typeInfo['param_name']) === true) {
@@ -254,10 +264,8 @@ class NewTypedPropertiesSniff extends Sniff
                 [$origType]
             );
         } else {
-            $types              = \preg_split('`[|&()]`', $type, -1, \PREG_SPLIT_NO_EMPTY);
-            $isUnionType        = (\strpos($type, '|') !== false && \strpos($type, '(') === false);
-            $isIntersectionType = (\strpos($type, '&') !== false && \strpos($type, '(') === false);
-            $isDNFType          = \strpos($type, '(') !== false;
+            $type        = \ltrim($origType, '?'); // Trim off potential nullability.
+            $isUnionType = TypeString::isUnion($type);
 
             if (ScannedCode::shouldRunOnOrBelow('7.4') === true && $isUnionType === true) {
                 $phpcsFile->addError(
@@ -268,7 +276,7 @@ class NewTypedPropertiesSniff extends Sniff
                 );
             }
 
-            if (ScannedCode::shouldRunOnOrBelow('8.0') === true && $isIntersectionType === true) {
+            if (ScannedCode::shouldRunOnOrBelow('8.0') === true && TypeString::isIntersection($type) === true) {
                 $phpcsFile->addError(
                     'Intersection types are not present in PHP version 8.0 or earlier. Found: %s',
                     $typeToken,
@@ -277,7 +285,7 @@ class NewTypedPropertiesSniff extends Sniff
                 );
             }
 
-            if (ScannedCode::shouldRunOnOrBelow('8.1') === true && $isDNFType === true) {
+            if (ScannedCode::shouldRunOnOrBelow('8.1') === true && TypeString::isDNF($type) === true) {
                 $phpcsFile->addError(
                     'Disjunctive Normal Form types are not present in PHP version 8.1 or earlier. Found: %s',
                     $typeToken,
@@ -285,6 +293,8 @@ class NewTypedPropertiesSniff extends Sniff
                     [$origType]
                 );
             }
+
+            $types = TypeString::toArray($type); // Returns all types and normalizes PHP native types.
 
             foreach ($types as $type) {
                 if (isset($this->newTypes[$type])) {
@@ -333,6 +343,7 @@ class NewTypedPropertiesSniff extends Sniff
                         continue;
                     }
 
+                    $type = \strtolower($type);
                     if (isset($this->invalidLongTypes[$type])) {
                         $error = '%s is not supported as a property type declaration' . $errorSuffix;
                         $data  = [$type];
@@ -350,7 +361,7 @@ class NewTypedPropertiesSniff extends Sniff
     }
 
 
-   /**
+    /**
      * Handle the retrieval of relevant information and - if necessary - throwing of an
      * error for a matched item.
      *

@@ -14,7 +14,6 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCompatibility\AbstractFunctionCallParameterSniff;
 use PHPCompatibility\Helpers\ScannedCode;
-use PHPCSUtils\BackCompat\BCTokens;
 use PHPCSUtils\Utils\MessageHelper;
 use PHPCSUtils\Utils\PassedParameters;
 
@@ -27,7 +26,7 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * @since 10.0.0
  */
-class ChangedIntToBoolParamTypeSniff extends AbstractFunctionCallParameterSniff
+final class ChangedIntToBoolParamTypeSniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -38,10 +37,28 @@ class ChangedIntToBoolParamTypeSniff extends AbstractFunctionCallParameterSniff
      * @var array<string, array<int, array<string, string>>>
      */
     protected $targetFunctions = [
+        'gzfile' => [
+            2 => [
+                'name'  => 'use_include_path',
+                'since' => '8.5',
+            ],
+        ],
+        'gzopen' => [
+            3 => [
+                'name'  => 'use_include_path',
+                'since' => '8.5',
+            ],
+        ],
         'ob_implicit_flush' => [
             1 => [
                 'name'  => 'enable',
                 'since' => '8.0',
+            ],
+        ],
+        'readgzfile' => [
+            2 => [
+                'name'  => 'use_include_path',
+                'since' => '8.5',
             ],
         ],
         'sem_get' => [
@@ -88,7 +105,7 @@ class ChangedIntToBoolParamTypeSniff extends AbstractFunctionCallParameterSniff
                 \T_LNUMBER => \T_LNUMBER,
                 \T_DNUMBER => \T_DNUMBER,
             ];
-            $search += BCTokens::arithmeticTokens();
+            $search += Tokens::$arithmeticTokens;
             $search += Tokens::$emptyTokens;
         }
 

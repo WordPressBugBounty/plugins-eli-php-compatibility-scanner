@@ -29,8 +29,9 @@ use PHPCSUtils\Utils\PassedParameters;
  * @link https://wiki.php.net/rfc/password_registry
  *
  * @since 9.3.0
+ * @since 10.0.0 This class is now `final`.
  */
-class NewPasswordAlgoConstantValuesSniff extends AbstractFunctionCallParameterSniff
+final class NewPasswordAlgoConstantValuesSniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -111,7 +112,9 @@ class NewPasswordAlgoConstantValuesSniff extends AbstractFunctionCallParameterSn
 
         $tokens = $phpcsFile->getTokens();
         for ($i = $targetParam['start']; $i <= $targetParam['end']; $i++) {
-            if (isset(Tokens::$emptyTokens[$tokens[$i]['code']]) === true) {
+            if (isset(Tokens::$emptyTokens[$tokens[$i]['code']]) === true
+                || $tokens[$i]['code'] === \T_NS_SEPARATOR
+            ) {
                 continue;
             }
 

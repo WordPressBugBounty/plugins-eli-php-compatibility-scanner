@@ -13,7 +13,7 @@ namespace PHPCompatibility\Sniffs\Lists;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Exceptions\RuntimeException;
+use PHPCSUtils\Exceptions\UnexpectedTokenType;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Lists;
 
@@ -26,9 +26,10 @@ use PHPCSUtils\Utils\Lists;
  * @link https://www.php.net/manual/en/function.list.php
  *
  * @since 9.0.0
- * @since 10.0.0 Complete rewrite.
+ * @since 10.0.0 - Complete rewrite.
+ *               - This class is now `final`.
  */
-class NewKeyedListSniff extends Sniff
+final class NewKeyedListSniff extends Sniff
 {
 
     /**
@@ -70,7 +71,7 @@ class NewKeyedListSniff extends Sniff
 
         try {
             $assignments = Lists::getAssignments($phpcsFile, $stackPtr);
-        } catch (RuntimeException $e) {
+        } catch (UnexpectedTokenType $e) {
             // Parse error/live coding.
             return;
         }

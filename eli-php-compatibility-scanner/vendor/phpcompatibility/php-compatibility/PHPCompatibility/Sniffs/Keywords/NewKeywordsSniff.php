@@ -34,9 +34,10 @@ use PHPCSUtils\Tokens\Collections;
  *
  * @since 5.5
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` instead of the base `Sniff` class..
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewKeywordsSniff extends Sniff
+final class NewKeywordsSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -225,6 +226,9 @@ class NewKeywordsSniff extends Sniff
             $tokens[]                      = \T_STRING;
         }
 
+        // Special case for namespace relative names for which the tokenization has changed in PHPCS 4.0.
+        $tokens[] = \T_NAME_RELATIVE;
+
         return $tokens;
     }
 
@@ -249,7 +253,7 @@ class NewKeywordsSniff extends Sniff
         $end = $stackPtr;
 
         // Translate T_STRING token if necessary.
-        if ($tokens[$stackPtr]['type'] === 'T_STRING') {
+        if ($tokens[$stackPtr]['code'] === \T_STRING) {
             $content = \strtolower($tokens[$stackPtr]['content']);
 
             if (isset($this->translateContentToToken[$content]) === false) {
@@ -260,27 +264,10 @@ class NewKeywordsSniff extends Sniff
             $tokenType = $this->translateContentToToken[$content];
         }
 
-        /*
-         * Special case: distinguish between `yield` and `yield from`.
-         *
-         * Prior to PHP 8.3, `yield from` with a comment between the keywords would be tokenized
-         * as `T_YIELD`, `T_COMMENT`, T_STRING`.
-         * As of PHP 8.3, this is tokenized as `T_YIELD_FROM` in PHP.
-         * As of PHPCS 3.11.0, PHPCS polyfills the tokenization to be consistent across PHP versions.
-         */
-        if ($tokenType === 'T_YIELD') {
-            $nextToken = $phpcsFile->findNext(Tokens::$emptyTokens, ($end + 1), null, true);
-            if ($tokens[$nextToken]['code'] === \T_STRING
-                && \strtolower($tokens[$nextToken]['content']) === 'from'
-            ) {
-                $tokenType = 'T_YIELD_FROM';
-                $end       = $nextToken;
-            }
-            unset($nextToken);
-        } elseif ($tokenType === 'T_YIELD_FROM'
-            && preg_match('`yield\s+from`i', $tokens[$stackPtr]['content']) !== 1
+        // Find the end of potentially multi-line/multi-token "yield from" expressions.
+        if ($tokenType === 'T_YIELD_FROM'
+            && \preg_match('`yield\s+from`i', $tokens[$stackPtr]['content']) !== 1
         ) {
-            // Find the end of potentially multi-line/multi-token "yield from" expressions.
             for ($i = ($stackPtr + 1); $i < $phpcsFile->numTokens; $i++) {
                 if ($tokens[$i]['code'] === \T_YIELD_FROM && \strtolower(\trim($tokens[$i]['content'])) === 'from') {
                     $end = ($i + 1);
@@ -293,6 +280,15 @@ class NewKeywordsSniff extends Sniff
                 }
             }
             unset($i);
+        }
+
+        // Special case for `namespace\something` code for which the tokenization has changed in PHPCS 4.0.
+        if ($tokenType === 'T_NAME_RELATIVE') {
+            $itemInfo = [
+                'name' => 'T_NAMESPACE',
+            ];
+            $this->handleFeature($phpcsFile, $stackPtr, $itemInfo);
+            return ($end + 1);
         }
 
         if (isset($this->newKeywords[$tokenType]) === false) {
@@ -318,10 +314,10 @@ class NewKeywordsSniff extends Sniff
         if (($nextToken === false
                 || $tokenType === 'T_FN' // Open parenthesis is expected after "fn" keyword.
                 || $tokenType === 'T_MATCH' // ... and after the "match" keyword.
-                || $tokens[$nextToken]['type'] !== 'T_OPEN_PARENTHESIS')
+                || $tokens[$nextToken]['code'] !== \T_OPEN_PARENTHESIS)
             && ($prevToken === false
-                || $tokens[$prevToken]['type'] !== 'T_CLASS'
-                || $tokens[$prevToken]['type'] !== 'T_INTERFACE')
+                || $tokens[$prevToken]['code'] !== \T_CLASS
+                || $tokens[$prevToken]['code'] !== \T_INTERFACE)
         ) {
             // Skip based on the output of a specific callback.
             if (isset($this->newKeywords[$tokenType]['callback'])

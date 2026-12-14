@@ -4,9 +4,19 @@ readme.txt carries the two most recent releases; every older release is kept
 here. When a new version ships, the oldest entry still in readme.txt moves down
 into this file, so each release appears in exactly one of the two.
 
-The split exists because WordPress.org parses the Changelog out of readme.txt
-and readme.txt has a ~10 KB soft ceiling. Keeping the full history there would
-breach it.
+= 1.2.1 =
+* Fix: no longer causes a fatal error when another CoffeeWP plugin that bundles the same promotional sidebar library is active. Whichever plugin loaded second could stop the site.
+* Improved: the sidebar library now loads only on the scanner's own screens, instead of on every admin page.
+* Links to coffeewp.dev now carry a short fixed tag identifying which link was clicked. No site address, email or other information about you is added.
+
+= 1.2.0 =
+* New: the scanner has its own top-level admin menu, with Scan and Settings screens instead of a buried submenu.
+* New: Scan Options shows a loading skeleton while the system check runs, so the screen no longer looks empty on slow hosts.
+* New: when the system check fails, the screen explains what failed and what to try, instead of only reporting that scanning is unavailable.
+* Improved: reworked scan page: clearer mode buttons, a results modal, and corrected summary counts.
+* Improved: support links now point to the right place for free users.
+* Fix: no longer fatals when another edition of the scanner is already active.
+* Fix: hardened handling of admin AJAX request input.
 
 = 1.1.3 =
 * Fix: "Unable to run phpcs --version with detected PHP binary" on LocalWP/macOS. PHP_BINARY pointed to php-fpm, a server SAPI that cannot run CLI scripts; the scanner now resolves the CLI php binary from the same PHP install.

@@ -20,8 +20,7 @@
 	background: #fff;
 	/* No outline — the accent edge and the shadow carry the card. */
 	border: 0;
-	border-left: 4px solid var(--cwp-stripe, #c3c4c7);
-	border-radius: 5px;
+	border-left: 8px solid var(--cwp-stripe, #c3c4c7);
 	padding: 13px 15px;
 	box-sizing: border-box;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -159,7 +158,7 @@
 .cwp-promo__plugins a {
 	/* Take the card's own darkened step rather than the WP admin blue, so the
 	   list reads as part of the card it sits in. --cwp-fill is used, not
-	   --cwp-stripe: the brand hex is chosen to be visible as a 3px edge and
+	   --cwp-stripe: the brand hex is chosen to be visible as an 8px edge and
 	   sits around 2:1 on white, which fails AA as text. The darkened step is
 	   the pair member measured for text contrast (primary 4.60:1). */
 	color: var(--cwp-fill, #2271b1);

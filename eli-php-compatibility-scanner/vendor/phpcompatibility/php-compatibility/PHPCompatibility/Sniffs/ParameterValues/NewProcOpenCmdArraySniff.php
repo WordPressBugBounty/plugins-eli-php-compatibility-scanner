@@ -28,8 +28,9 @@ use PHPCSUtils\Utils\PassedParameters;
  * @link https://www.php.net/manual/en/function.proc-open.php
  *
  * @since 9.3.0
+ * @since 10.0.0 This class is now `final`.
  */
-class NewProcOpenCmdArraySniff extends AbstractFunctionCallParameterSniff
+final class NewProcOpenCmdArraySniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -101,7 +102,7 @@ class NewProcOpenCmdArraySniff extends AbstractFunctionCallParameterSniff
         }
 
         if (ScannedCode::shouldRunOnOrAbove('7.4') === true) {
-            if (\strpos($targetParam['clean'], 'escapeshellarg(') === false) {
+            if (\strpos(\strtolower($targetParam['clean']), 'escapeshellarg(') === false) {
                 // Efficiency: prevent needlessly walking the array.
                 return;
             }
@@ -115,8 +116,13 @@ class NewProcOpenCmdArraySniff extends AbstractFunctionCallParameterSniff
             foreach ($items as $item) {
                 for ($i = $item['start']; $i <= $item['end']; $i++) {
                     if ($tokens[$i]['code'] !== \T_STRING
-                        || $tokens[$i]['content'] !== 'escapeshellarg'
+                        && $tokens[$i]['code'] !== \T_NAME_FULLY_QUALIFIED
                     ) {
+                        continue;
+                    }
+
+                    $contentLc = \strtolower($tokens[$i]['content']);
+                    if ($contentLc !== 'escapeshellarg' && $contentLc !== '\escapeshellarg') {
                         continue;
                     }
 

@@ -30,10 +30,11 @@ use PHPCSUtils\Utils\TextStrings;
  * @since 7.0.7  When a new directive is used with `ini_set()`, the sniff will now throw an error
  *               instead of a warning.
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` instead of the base `Sniff` class..
- * @since 10.0.0 Now extends the base `AbstractFunctionCallParameterSniff` class
- *               and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `AbstractFunctionCallParameterSniff` class
+ *                 and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewIniDirectivesSniff extends AbstractFunctionCallParameterSniff
+final class NewIniDirectivesSniff extends AbstractFunctionCallParameterSniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -81,20 +82,24 @@ class NewIniDirectivesSniff extends AbstractFunctionCallParameterSniff
             '5.0' => true,
         ],
         'date.default_latitude' => [
-            '4.4' => false,
-            '5.0' => true,
+            '4.4'       => false,
+            '5.0'       => true,
+            'extension' => 'datetime',
         ],
         'date.default_longitude' => [
-            '4.4' => false,
-            '5.0' => true,
+            '4.4'       => false,
+            '5.0'       => true,
+            'extension' => 'datetime',
         ],
         'date.sunrise_zenith' => [
-            '4.4' => false,
-            '5.0' => true,
+            '4.4'       => false,
+            '5.0'       => true,
+            'extension' => 'datetime',
         ],
         'date.sunset_zenith' => [
-            '4.4' => false,
-            '5.0' => true,
+            '4.4'       => false,
+            '5.0'       => true,
+            'extension' => 'datetime',
         ],
         'ibase.default_charset' => [
             '4.4'       => false,
@@ -199,8 +204,9 @@ class NewIniDirectivesSniff extends AbstractFunctionCallParameterSniff
         ],
 
         'date.timezone' => [
-            '5.0' => false,
-            '5.1' => true,
+            '5.0'       => false,
+            '5.1'       => true,
+            'extension' => 'datetime',
         ],
         'detect_unicode' => [
             '5.0' => false,
@@ -1074,6 +1080,25 @@ class NewIniDirectivesSniff extends AbstractFunctionCallParameterSniff
             '8.2'       => false,
             '8.3'       => true,
             'extension' => 'opcache',
+        ],
+
+        'fatal_error_backtraces' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'max_memory_limit' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'opcache.file_cache_read_only' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'opcache',
+        ],
+        'openssl.libctx' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'openssl',
         ],
     ];
 

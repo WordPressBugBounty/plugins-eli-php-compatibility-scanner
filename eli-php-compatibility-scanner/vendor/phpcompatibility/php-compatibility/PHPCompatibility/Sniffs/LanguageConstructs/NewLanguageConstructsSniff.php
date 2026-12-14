@@ -27,9 +27,10 @@ use PHP_CodeSniffer\Files\File;
  * @since 5.6
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` instead of the base `Sniff` class..
  * @since 9.0.0  Detection for new operator tokens has been moved to the `NewOperators` sniff.
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewLanguageConstructsSniff extends Sniff
+final class NewLanguageConstructsSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -49,6 +50,24 @@ class NewLanguageConstructsSniff extends Sniff
             '5.3'         => true,
             'description' => 'The \ operator (for namespaces)',
         ],
+
+        // The namespace separator won't be tokenized as a separate token as of PHPCS 4.0 (except for in group use).
+        'T_NAME_QUALIFIED' => [
+            '5.2'         => false,
+            '5.3'         => true,
+            'description' => 'The \ operator (for namespaces)',
+        ],
+        'T_NAME_FULLY_QUALIFIED' => [
+            '5.2'         => false,
+            '5.3'         => true,
+            'description' => 'The \ operator (for namespaces)',
+        ],
+        'T_NAME_RELATIVE' => [
+            '5.2'         => false,
+            '5.3'         => true,
+            'description' => 'The \ operator (for namespaces)',
+        ],
+
         'T_ELLIPSIS' => [
             '5.5'         => false,
             '5.6'         => true,

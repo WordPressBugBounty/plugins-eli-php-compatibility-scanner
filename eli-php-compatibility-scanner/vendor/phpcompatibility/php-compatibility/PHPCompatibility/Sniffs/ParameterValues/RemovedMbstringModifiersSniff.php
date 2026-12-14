@@ -14,6 +14,7 @@ use PHPCompatibility\AbstractFunctionCallParameterSniff;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\MessageHelper;
 use PHPCSUtils\Utils\TextStrings;
 
@@ -28,12 +29,13 @@ use PHPCSUtils\Utils\TextStrings;
  * @link https://www.php.net/manual/en/function.mb-regex-set-options.php
  *
  * @since 7.0.5
- * @since 7.0.8 This sniff now throws a warning instead of an error as the functionality is
- *              only deprecated (for now).
- * @since 8.2.0 Now extends the `AbstractFunctionCallParameterSniff` instead of the base `Sniff` class.
- * @since 9.0.0 Renamed from `MbstringReplaceEModifierSniff` to `RemovedMbstringModifiersSniff`.
+ * @since 7.0.8  This sniff now throws a warning instead of an error as the functionality is
+ *               only deprecated (for now).
+ * @since 8.2.0  Now extends the `AbstractFunctionCallParameterSniff` instead of the base `Sniff` class.
+ * @since 9.0.0  Renamed from `MbstringReplaceEModifierSniff` to `RemovedMbstringModifiersSniff`.
+ * @since 10.0.0 This class is now `final`.
  */
-class RemovedMbstringModifiersSniff extends AbstractFunctionCallParameterSniff
+final class RemovedMbstringModifiersSniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -102,7 +104,7 @@ class RemovedMbstringModifiersSniff extends AbstractFunctionCallParameterSniff
          * Get the content of any string tokens in the options parameter and remove the quotes and variables.
          */
         for ($i = $optionsParam['start']; $i <= $optionsParam['end']; $i++) {
-            if ($tokens[$i]['code'] === \T_STRING
+            if (isset(Collections::namespacedNameTokens()[$tokens[$i]['code']]) === true
                 || $tokens[$i]['code'] === \T_VARIABLE
             ) {
                 // Variable, constant, function call. Ignore as undetermined.

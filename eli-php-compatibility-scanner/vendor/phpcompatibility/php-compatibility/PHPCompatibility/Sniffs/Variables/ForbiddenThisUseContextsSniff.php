@@ -14,7 +14,6 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\BackCompat\BCTokens;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\FunctionDeclarations;
 use PHPCSUtils\Utils\Scopes;
@@ -33,7 +32,7 @@ use PHPCSUtils\Utils\Scopes;
  * be sniffed for:
  * - Using $this as static variable. (error _message_ change only).
  *
- * Also, the changes with relation to assigning `$this` dynamically can not be
+ * Also, the changes in relation to assigning `$this` dynamically can not be
  * sniffed for reliably, so are not covered by this sniff.
  * - Disable ability to re-assign `$this` indirectly through `$$`.
  * - Disable ability to re-assign `$this` indirectly through reference.
@@ -51,8 +50,9 @@ use PHPCSUtils\Utils\Scopes;
  * @link https://wiki.php.net/rfc/this_var
  *
  * @since 9.1.0
+ * @since 10.0.0 This class is now `final`.
  */
-class ForbiddenThisUseContextsSniff extends Sniff
+final class ForbiddenThisUseContextsSniff extends Sniff
 {
 
     /**
@@ -88,7 +88,7 @@ class ForbiddenThisUseContextsSniff extends Sniff
      */
     public function register()
     {
-        $this->skipOverScopes += BCTokens::ooScopeTokens();
+        $this->skipOverScopes += Tokens::$ooScopeTokens;
 
         return [
             \T_FUNCTION,
@@ -295,7 +295,7 @@ class ForbiddenThisUseContextsSniff extends Sniff
      */
     protected function isThisUsedAsParameter(File $phpcsFile, $stackPtr)
     {
-        if (Scopes::validDirectScope($phpcsFile, $stackPtr, BCTokens::ooScopeTokens()) !== false) {
+        if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::$ooScopeTokens) !== false) {
             return;
         }
 
@@ -353,7 +353,7 @@ class ForbiddenThisUseContextsSniff extends Sniff
             return;
         }
 
-        if (Scopes::validDirectScope($phpcsFile, $stackPtr, BCTokens::ooScopeTokens()) !== false) {
+        if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::$ooScopeTokens) !== false) {
             $methodProps = $phpcsFile->getMethodProperties($stackPtr);
             if ($methodProps['is_static'] === false) {
                 return;

@@ -14,12 +14,15 @@ use PHPCompatibility\Helpers\ComplexVersionNewFeatureTrait;
 use PHPCompatibility\Helpers\ResolveHelper;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
-use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
+use PHPCSUtils\Exceptions\ValueError;
 use PHPCSUtils\Tokens\Collections;
+use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\ControlStructures;
 use PHPCSUtils\Utils\FunctionDeclarations;
-use PHPCSUtils\Utils\Scopes;
+use PHPCSUtils\Utils\ObjectDeclarations;
+use PHPCSUtils\Utils\Parentheses;
+use PHPCSUtils\Utils\TypeString;
 use PHPCSUtils\Utils\UseStatements;
 use PHPCSUtils\Utils\Variables;
 
@@ -40,9 +43,10 @@ use PHPCSUtils\Utils\Variables;
  * @since 5.5
  * @since 5.6    Now extends the base `Sniff` class.
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` class.
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewClassesSniff extends Sniff
+final class NewClassesSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -430,12 +434,14 @@ class NewClassesSniff extends Sniff
         ],
 
         'DateTime' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'DateTimeZone' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'RegexIterator' => [
             '5.1'       => false,
@@ -463,12 +469,14 @@ class NewClassesSniff extends Sniff
             '5.3' => true,
         ],
         'DateInterval' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'DatePeriod' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'finfo' => [
             '5.2'       => false,
@@ -647,8 +655,9 @@ class NewClassesSniff extends Sniff
             'extension' => 'curl',
         ],
         'DateTimeImmutable' => [
-            '5.4' => false,
-            '5.5' => true,
+            '5.4'       => false,
+            '5.5'       => true,
+            'extension' => 'datetime',
         ],
         'IntlCalendar' => [
             '5.4'       => false,
@@ -1071,6 +1080,12 @@ class NewClassesSniff extends Sniff
             '8.4'       => true,
             'extension' => 'streams',
         ],
+
+        'CurlSharePersistentHandle' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
     ];
 
     /**
@@ -1311,9 +1326,69 @@ class NewClassesSniff extends Sniff
             'extension' => 'random',
         ],
 
+        'DateError' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateObjectError' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateRangeError' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateInvalidTimeZoneException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateInvalidOperationException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateMalformedStringException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateMalformedIntervalStringException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'DateMalformedPeriodStringException' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'datetime',
+        ],
+        'SQLite3Exception' => [
+            '8.2'       => false,
+            '8.3'       => true,
+            'extension' => 'sqlite3',
+        ],
+
         'RequestParseBodyException' => [
             '8.3' => false,
             '8.4' => true,
+        ],
+
+        'Filter\FilterException' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'Filter\FilterFailedException' => [
+            '8.4' => false,
+            '8.5' => true,
         ],
     ];
 
@@ -1337,7 +1412,7 @@ class NewClassesSniff extends Sniff
      *
      * @since 10.0.0
      *
-     * @var array<string,true>
+     * @var array<string, true>
      */
     private $importedClasses = [];
 
@@ -1368,16 +1443,17 @@ class NewClassesSniff extends Sniff
         $this->newClasses = \array_merge($this->newClasses, $this->newExceptions);
 
         $targets = [
-            \T_USE,
-            \T_NEW,
-            \T_CLASS,
-            \T_ANON_CLASS,
-            \T_VARIABLE,
-            \T_DOUBLE_COLON,
-            \T_CATCH,
+            \T_USE          => \T_USE,
+            \T_NEW          => \T_NEW,
+            \T_CLASS        => \T_CLASS,
+            \T_ANON_CLASS   => \T_ANON_CLASS,
+            \T_DOUBLE_COLON => \T_DOUBLE_COLON,
+            \T_CATCH        => \T_CATCH,
+            \T_CONST        => \T_CONST,
         ];
 
         $targets += Collections::functionDeclarationTokens();
+        $targets += Collections::ooPropertyScopes();
 
         return $targets;
     }
@@ -1410,17 +1486,24 @@ class NewClassesSniff extends Sniff
                 $this->processUseToken($phpcsFile, $stackPtr);
                 break;
 
-            case \T_VARIABLE:
-                $this->processVariableToken($phpcsFile, $stackPtr);
+            case \T_CONST:
+                $this->processConstantToken($phpcsFile, $stackPtr);
                 break;
 
             case \T_CATCH:
                 $this->processCatchToken($phpcsFile, $stackPtr);
                 break;
 
-            default:
+            case \T_NEW:
+            case \T_CLASS:
+            case \T_ANON_CLASS:
+            case \T_DOUBLE_COLON:
                 $this->processSingularToken($phpcsFile, $stackPtr);
                 break;
+        }
+
+        if (isset(Collections::ooPropertyScopes()[$tokens[$stackPtr]['code']]) === true) {
+            $this->processOOProperties($phpcsFile, $stackPtr);
         }
 
         if (isset(Collections::functionDeclarationTokens()[$tokens[$stackPtr]['code']]) === true) {
@@ -1517,7 +1600,37 @@ class NewClassesSniff extends Sniff
 
 
     /**
-     * Processes this test for when a variable token is encountered.
+     * Processes this test for when a constant token is encountered.
+     *
+     * - Detect new classes when used as a class constant type declaration.
+     *
+     * @since 10.0.0
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
+     * @param int                         $stackPtr  The position of the current token in
+     *                                               the stack passed in $tokens.
+     *
+     * @return void
+     */
+    private function processConstantToken(File $phpcsFile, $stackPtr)
+    {
+        try {
+            $properties = Constants::getProperties($phpcsFile, $stackPtr);
+        } catch (ValueError $e) {
+            // Not an OO constant or parse error.
+            return;
+        }
+
+        if ($properties['type'] === '') {
+            return;
+        }
+
+        $this->checkTypeDeclaration($phpcsFile, $properties['type_token'], $properties['type']);
+    }
+
+
+    /**
+     * Processes an OO token for properties declared in the OO scope.
      *
      * - Detect new classes when used as a property type declaration.
      *
@@ -1529,19 +1642,50 @@ class NewClassesSniff extends Sniff
      *
      * @return void
      */
-    private function processVariableToken(File $phpcsFile, $stackPtr)
+    private function processOOProperties(File $phpcsFile, $stackPtr)
     {
-        if (Scopes::isOOProperty($phpcsFile, $stackPtr) === false) {
-            // Not a class property.
+        $ooProperties = ObjectDeclarations::getDeclaredProperties($phpcsFile, $stackPtr);
+        if (empty($ooProperties)) {
             return;
         }
 
-        $properties = Variables::getMemberProperties($phpcsFile, $stackPtr);
-        if ($properties['type'] === '') {
-            return;
-        }
+        $tokens         = $phpcsFile->getTokens();
+        $endOfStatement = false;
+        foreach ($ooProperties as $variableToken) {
+            if ($endOfStatement !== false && $variableToken < $endOfStatement) {
+                // Don't throw the same error multiple times for multi-property declarations.
+                // Also skip over any other constructor promoted properties.
+                continue;
+            }
 
-        $this->checkTypeDeclaration($phpcsFile, $properties['type_token'], $properties['type']);
+            try {
+                $properties = Variables::getMemberProperties($phpcsFile, $variableToken);
+            } catch (ValueError $e) {
+                /*
+                 * This must be constructor property promotion.
+                 * Ignore for now and skip over any other promoted properties, these will be handled
+                 * via the function token for the constructor.
+                 */
+                $deepestOpen = Parentheses::getLastOpener($phpcsFile, $variableToken);
+                if ($deepestOpen !== false
+                    && $stackPtr < $deepestOpen
+                    && Parentheses::isOwnerIn($phpcsFile, $deepestOpen, \T_FUNCTION)
+                    && isset($tokens[$deepestOpen]['parenthesis_closer'])
+                ) {
+                    $endOfStatement = $tokens[$deepestOpen]['parenthesis_closer'];
+                }
+
+                continue;
+            }
+
+            if ($properties['type'] === '') {
+                continue;
+            }
+
+            $this->checkTypeDeclaration($phpcsFile, $properties['type_token'], $properties['type']);
+
+            $endOfStatement = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], ($variableToken + 1));
+        }
     }
 
 
@@ -1559,9 +1703,7 @@ class NewClassesSniff extends Sniff
      */
     private function checkTypeDeclaration($phpcsFile, $stackPtr, $typeString)
     {
-        // Strip off potential nullable indication.
-        $typeString = \ltrim($typeString, '?');
-        $types      = \preg_split('`[|&()]`', $typeString, -1, \PREG_SPLIT_NO_EMPTY);
+        $types = TypeString::filterOOTypes(TypeString::toArray($typeString));
 
         if (empty($types) === true) {
             return;
@@ -1604,13 +1746,7 @@ class NewClassesSniff extends Sniff
      */
     private function processCatchToken(File $phpcsFile, $stackPtr)
     {
-        try {
-            $exceptions = ControlStructures::getCaughtExceptions($phpcsFile, $stackPtr);
-        } catch (RuntimeException $e) {
-            // Parse error or live coding.
-            return;
-        }
-
+        $exceptions = ControlStructures::getCaughtExceptions($phpcsFile, $stackPtr);
         if (empty($exceptions) === true) {
             return;
         }
@@ -1645,7 +1781,7 @@ class NewClassesSniff extends Sniff
      */
     private function processUseToken(File $phpcsFile, $stackPtr)
     {
-        if (!UseStatements::isImportUse($phpcsFile, $stackPtr)) {
+        if (UseStatements::isImportUse($phpcsFile, $stackPtr) === false) {
             return;
         }
 

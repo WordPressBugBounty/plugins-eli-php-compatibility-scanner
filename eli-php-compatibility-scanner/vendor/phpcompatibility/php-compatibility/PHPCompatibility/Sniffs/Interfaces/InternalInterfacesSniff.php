@@ -27,8 +27,9 @@ use PHPCSUtils\Utils\UseStatements;
  * @link https://www.php.net/manual/en/class.datetimeinterface.php
  *
  * @since 7.0.3
+ * @since 10.0.0 This class is now `final`.
  */
-class InternalInterfacesSniff extends Sniff
+final class InternalInterfacesSniff extends Sniff
 {
 
     /**
@@ -144,7 +145,7 @@ class InternalInterfacesSniff extends Sniff
         foreach ($interfaces as $interface) {
             $interface   = \ltrim($interface, '\\');
             $interfaceLc = \strtolower($interface);
-            if (isset($targets[$interfaceLc]) && ! isset($this->importedDeclarations[$interfaceLc])) {
+            if (isset($targets[$interfaceLc]) && isset($this->importedDeclarations[$interfaceLc]) === false) {
                 $error     = 'The interface %s %s';
                 $errorCode = MessageHelper::stringToErrorCode($interfaceLc) . 'Found';
                 $data      = [
@@ -173,7 +174,7 @@ class InternalInterfacesSniff extends Sniff
      */
     private function processUseToken(File $phpcsFile, $stackPtr)
     {
-        if (!UseStatements::isImportUse($phpcsFile, $stackPtr)) {
+        if (UseStatements::isImportUse($phpcsFile, $stackPtr) === false) {
             return;
         }
 

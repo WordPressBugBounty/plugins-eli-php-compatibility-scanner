@@ -13,6 +13,7 @@ namespace PHPCompatibility\Helpers;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCompatibility\Helpers\ScannedCode;
+use PHPCSUtils\Utils\Numbers;
 use PHPCSUtils\Utils\TextStrings;
 
 /**
@@ -38,6 +39,7 @@ final class TokenGroup
      * Note: Zero is *not* regarded as a positive number.
      *
      * @since 8.2.0
+     * @since 10.0.0 This method is now static.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile   The file being scanned.
      * @param int                         $start       Start of the snippet (inclusive), i.e. this
@@ -73,6 +75,7 @@ final class TokenGroup
      * Note: Zero is *not* regarded as a negative number.
      *
      * @since 8.2.0
+     * @since 10.0.0 This method is now static.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile   The file being scanned.
      * @param int                         $start       Start of the snippet (inclusive), i.e. this
@@ -111,6 +114,7 @@ final class TokenGroup
      * where the start and end of the snippet to examine is very clear.
      *
      * @since 8.2.0
+     * @since 10.0.0 This method is now static.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile   The file being scanned.
      * @param int                         $start       Start of the snippet (inclusive), i.e. this
@@ -152,7 +156,9 @@ final class TokenGroup
             return false;
         }
 
-        $nextNonEmpty = $phpcsFile->findNext(Tokens::$emptyTokens, $start, $searchEnd, true);
+        $skipOver                  = Tokens::$emptyTokens;
+        $skipOver[\T_NS_SEPARATOR] = \T_NS_SEPARATOR;
+        $nextNonEmpty              = $phpcsFile->findNext($skipOver, $start, $searchEnd, true);
         while ($nextNonEmpty !== false
             && ($tokens[$nextNonEmpty]['code'] === \T_PLUS
             || $tokens[$nextNonEmpty]['code'] === \T_MINUS)
@@ -161,7 +167,7 @@ final class TokenGroup
                 $negativeNumber = ($negativeNumber === false) ? true : false;
             }
 
-            $nextNonEmpty = $phpcsFile->findNext(Tokens::$emptyTokens, ($nextNonEmpty + 1), $searchEnd, true);
+            $nextNonEmpty = $phpcsFile->findNext($skipOver, ($nextNonEmpty + 1), $searchEnd, true);
         }
 
         if ($nextNonEmpty === false || isset($maybeValidTokens[$tokens[$nextNonEmpty]['code']]) === false) {
@@ -172,7 +178,8 @@ final class TokenGroup
         if ($tokens[$nextNonEmpty]['code'] === \T_LNUMBER
             || $tokens[$nextNonEmpty]['code'] === \T_DNUMBER
         ) {
-            $content = (float) $tokens[$nextNonEmpty]['content'];
+            $numberInfo = Numbers::getCompleteNumber($phpcsFile, $nextNonEmpty);
+            $content    = (float) $numberInfo['decimal'];
         } elseif ($tokens[$nextNonEmpty]['code'] === \T_TRUE) {
             $content = 1.0;
         } elseif ($tokens[$nextNonEmpty]['code'] === \T_FALSE
@@ -235,12 +242,10 @@ final class TokenGroup
                 } else {
                     $content = (float) \trim($intMatch[0]);
                 }
+            } elseif ($intString !== 1 && $floatString !== 1) {
+                $content = 0.0;
             } else {
-                if ($intString !== 1 && $floatString !== 1) {
-                    $content = 0.0;
-                } else {
-                    $content = ($floatString === 1) ? (float) \trim($floatMatch[0]) : (float) \trim($intMatch[0]);
-                }
+                $content = ($floatString === 1) ? (float) \trim($floatMatch[0]) : (float) \trim($intMatch[0]);
             }
 
             // Allow for different behaviour for hex numeric strings between PHP 5 vs PHP 7.

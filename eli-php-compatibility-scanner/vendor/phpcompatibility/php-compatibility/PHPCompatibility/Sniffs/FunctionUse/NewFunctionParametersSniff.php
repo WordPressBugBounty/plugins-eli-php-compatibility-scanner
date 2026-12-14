@@ -26,10 +26,11 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * @since 7.0.0
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` instead of the base `Sniff` class..
- * @since 10.0.0 Now extends the base `AbstractFunctionCallParameterSniff` class
- *               and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `AbstractFunctionCallParameterSniff` class
+ *                 and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
+final class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -267,6 +268,55 @@ class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
                 'name'  => 'zend_extensions',
                 '5.2.3' => false,
                 '5.2.4' => true,
+            ],
+        ],
+        'grapheme_strpos' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_stripos' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_strrpos' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_strripos' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_substr' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_strstr' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'grapheme_stristr' => [
+            4 => [
+                'name' => 'locale',
+                '8.4'  => false,
+                '8.5'  => true,
             ],
         ],
         'gzcompress' => [
@@ -698,6 +748,20 @@ class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
                 '7.2'  => true,
             ],
         ],
+        'openssl_private_decrypt' => [
+            5 => [
+                'name' => 'digest_algo',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
+        'openssl_public_encrypt' => [
+            5 => [
+                'name' => 'digest_algo',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
         'openssl_seal' => [
             5 => [
                 'name' => 'cipher_algo',
@@ -710,11 +774,23 @@ class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
                 '7.0'  => true,
             ],
         ],
+        'openssl_sign' => [
+            5 => [
+                'name' => 'padding',
+                '8.4'  => false,
+                '8.5'  => true,
+            ],
+        ],
         'openssl_verify' => [
             4 => [
                 'name' => 'algorithm',
                 '5.1'  => false,
                 '5.2'  => true,
+            ],
+            5 => [
+                'name' => 'padding',
+                '8.4'  => false,
+                '8.5'  => true,
             ],
         ],
         'parse_ini_file' => [
@@ -729,6 +805,13 @@ class NewFunctionParametersSniff extends AbstractFunctionCallParameterSniff
                 'name'  => 'component',
                 '5.1.1' => false,
                 '5.1.2' => true,
+            ],
+        ],
+        'pcntl_waitid' => [
+            5 => [
+                'name' => 'resource_usage',
+                '8.4'  => false,
+                '8.5'  => true,
             ],
         ],
         'posix_getrlimit' => [

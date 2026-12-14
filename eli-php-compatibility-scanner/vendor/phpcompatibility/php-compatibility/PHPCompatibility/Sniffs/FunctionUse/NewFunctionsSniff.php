@@ -26,9 +26,10 @@ use PHPCSUtils\Tokens\Collections;
  * @since 5.6    Now extends the base `Sniff` class instead of the upstream
  *               `Generic.PHP.ForbiddenFunctions` sniff.
  * @since 7.1.0  Now extends the `AbstractNewFeatureSniff` instead of the base `Sniff` class..
- * @since 10.0.0 Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ * @since 10.0.0 - Now extends the base `Sniff` class and uses the `ComplexVersionNewFeatureTrait`.
+ *               - This class is now `final`.
  */
-class NewFunctionsSniff extends Sniff
+final class NewFunctionsSniff extends Sniff
 {
     use ComplexVersionNewFeatureTrait;
 
@@ -995,16 +996,19 @@ class NewFunctionsSniff extends Sniff
             'extension' => 'spl',
         ],
         'date_default_timezone_get' => [
-            '5.0' => false,
-            '5.1' => true,
+            '5.0'       => false,
+            '5.1'       => true,
+            'extension' => 'datetime',
         ],
         'date_default_timezone_set' => [
-            '5.0' => false,
-            '5.1' => true,
+            '5.0'       => false,
+            '5.1'       => true,
+            'extension' => 'datetime',
         ],
         'strptime' => [
-            '5.0' => false,
-            '5.1' => true,
+            '5.0'       => false,
+            '5.1'       => true,
+            'extension' => 'datetime',
         ],
         'readline_callback_handler_install' => [
             '5.0'       => false,
@@ -1226,8 +1230,9 @@ class NewFunctionsSniff extends Sniff
         ],
 
         'date_sun_info' => [
-            '5.1.1' => false,
-            '5.1.2' => true,
+            '5.1.1'     => false,
+            '5.1.2'     => true,
+            'extension' => 'datetime',
         ],
         'hash_algos' => [
             '5.1.1'     => false,
@@ -1485,8 +1490,9 @@ class NewFunctionsSniff extends Sniff
             '5.1.3' => true,
         ],
         'timezone_name_from_abbr' => [
-            '5.1.2' => false,
-            '5.1.3' => true,
+            '5.1.2'     => false,
+            '5.1.3'     => true,
+            'extension' => 'datetime',
         ],
         'sys_getloadavg' => [
             '5.1.2' => false,
@@ -1516,68 +1522,84 @@ class NewFunctionsSniff extends Sniff
             '5.2' => true,
         ],
         'date_create' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_date_set' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_format' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_isodate_set' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_modify' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_offset_get' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_parse' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_time_set' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_timezone_get' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'date_timezone_set' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_abbreviations_list' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_identifiers_list' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_name_get' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_offset_get' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_open' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_transitions_get' => [
-            '5.1' => false,
-            '5.2' => true,
+            '5.1'       => false,
+            '5.2'       => true,
+            'extension' => 'datetime',
         ],
         'mb_stripos' => [
             '5.1'       => false,
@@ -1941,52 +1963,64 @@ class NewFunctionsSniff extends Sniff
             '5.3' => true,
         ],
         'date_add' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_create_from_format' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_diff' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_get_last_errors' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_interval_create_from_date_string' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_interval_format' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_parse_from_format' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_sub' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_timestamp_get' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'date_timestamp_set' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_location_get' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'timezone_version_get' => [
-            '5.2' => false,
-            '5.3' => true,
+            '5.2'       => false,
+            '5.3'       => true,
+            'extension' => 'datetime',
         ],
         'gmp_testbit' => [
             '5.2'       => false,
@@ -3118,12 +3152,14 @@ class NewFunctionsSniff extends Sniff
             'extension' => 'curl',
         ],
         'date_create_immutable_from_format' => [
-            '5.4' => false,
-            '5.5' => true,
+            '5.4'       => false,
+            '5.5'       => true,
+            'extension' => 'datetime',
         ],
         'date_create_immutable' => [
-            '5.4' => false,
-            '5.5' => true,
+            '5.4'       => false,
+            '5.5'       => true,
+            'extension' => 'datetime',
         ],
         'imageaffine' => [
             '5.4'       => false,
@@ -5166,6 +5202,68 @@ class NewFunctionsSniff extends Sniff
             '8.4'       => true,
             'extension' => 'sodium',
         ],
+
+        'array_first' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'array_last' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'get_error_handler' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'get_exception_handler' => [
+            '8.4' => false,
+            '8.5' => true,
+        ],
+        'curl_multi_get_handles' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'curl_share_init_persistent' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'curl',
+        ],
+        'enchant_dict_remove' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'enchant',
+        ],
+        'enchant_dict_remove_from_session' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'enchant',
+        ],
+        'grapheme_levenshtein' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'intl',
+        ],
+        'locale_is_right_to_left' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'intl',
+        ],
+        'opcache_is_script_cached_in_file_cache' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'opcache',
+        ],
+        'pg_close_stmt' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'pgsql',
+        ],
+        'pg_service' => [
+            '8.4'       => false,
+            '8.5'       => true,
+            'extension' => 'pgsql',
+        ],
     ];
 
 
@@ -5181,7 +5279,10 @@ class NewFunctionsSniff extends Sniff
         // Handle case-insensitivity of function names.
         $this->newFunctions = \array_change_key_case($this->newFunctions, \CASE_LOWER);
 
-        return [\T_STRING];
+        return [
+            \T_STRING,
+            \T_NAME_FULLY_QUALIFIED,
+        ];
     }
 
     /**
@@ -5199,7 +5300,7 @@ class NewFunctionsSniff extends Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        $function   = $tokens[$stackPtr]['content'];
+        $function   = \ltrim($tokens[$stackPtr]['content'], '\\');
         $functionLc = \strtolower($function);
 
         if (isset($this->newFunctions[$functionLc]) === false) {
@@ -5222,7 +5323,9 @@ class NewFunctionsSniff extends Sniff
             // Not a call to a PHP function.
             return;
 
-        } elseif ($tokens[$prevToken]['code'] === \T_NS_SEPARATOR) {
+        } elseif ($tokens[$stackPtr]['code'] === \T_STRING
+            && $tokens[$prevToken]['code'] === \T_NS_SEPARATOR
+        ) {
             $prevPrevToken = $phpcsFile->findPrevious(Tokens::$emptyTokens, ($prevToken - 1), null, true);
             if ($tokens[$prevPrevToken]['code'] === \T_STRING
                 || $tokens[$prevPrevToken]['code'] === \T_NAMESPACE

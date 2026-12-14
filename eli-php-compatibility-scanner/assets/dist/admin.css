@@ -240,8 +240,7 @@
   margin: 0;
 }
 
-.phpcompat-options-skeleton,
-.phpcompat-options-checking-note {
+.phpcompat-options-skeleton {
   display: none;
 }
 
@@ -251,14 +250,10 @@
 .phpcompat-sticky-controls.is-checking .phpcompat-options-skeleton {
   display: flex;
 }
-.phpcompat-sticky-controls.is-checking .phpcompat-options-checking-note {
-  display: block;
-}
 
 .phpcompat-options-skeleton {
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 20px;
+  flex-direction: column;
+  gap: 14px;
   margin: 15px 0 0 0;
   padding: 15px;
   background: #f9f9f9;
@@ -291,11 +286,24 @@
   width: 100px;
 }
 
+.phpcompat-skeleton-bars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
 .phpcompat-options-checking-note {
-  margin: 8px 0 0 0;
-  font-style: italic;
-  color: #646970;
+  display: flex;
+  align-items: center;
+  margin: 0;
   font-size: 13px;
+  font-weight: 600;
+  color: #1d2327;
+}
+.phpcompat-options-checking-note .spinner {
+  float: none;
+  margin: 0 8px 0 0;
 }
 
 @keyframes phpcompat-skeleton-shimmer {
@@ -346,77 +354,387 @@
   min-width: 120px;
 }
 
-.phpcompat-option-group button {
+.phpcompat-option-group > button {
   margin: 0;
   height: 30px;
 }
 
-.phpcompat-option-group .phpcompat-help-tip {
-  margin-left: 5px;
-  vertical-align: middle;
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  line-height: 16px;
-  text-align: center;
-  background: #0073aa;
-  color: #fff;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: help;
-  text-decoration: none;
+.phpcompat-option-group.phpcompat-option-toggle {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
 }
-
-.phpcompat-option-group .phpcompat-help-tip:hover {
-  background: #005a87;
+.phpcompat-option-group.phpcompat-option-toggle label {
+  margin-bottom: 0;
 }
 
 .phpcompat-option-group select:disabled {
   opacity: 0.5;
 }
 
-.phpcompat-mode-group {
+.phpcompat-tip {
+  position: relative;
   display: inline-flex;
+  margin-left: 4px;
   vertical-align: middle;
-  border-radius: 4px;
+  font-weight: 400;
 }
 
-.phpcompat-mode-btn {
-  padding: 5px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  background: #fff;
-  color: #50575e;
-  border: 1px solid #8c8f94;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+.phpcompat-tip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #8c8f94;
+  cursor: help;
 }
-.phpcompat-mode-btn:first-child {
-  border-radius: 4px 0 0 4px;
+.phpcompat-tip-button .dashicons {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
 }
-.phpcompat-mode-btn:last-child {
-  border-radius: 0 4px 4px 0;
-  border-left-width: 0;
+.phpcompat-tip-button:hover, .phpcompat-tip.is-open .phpcompat-tip-button {
+  color: #2271b1;
 }
-.phpcompat-mode-btn:hover:not(:disabled):not(.is-active) {
-  background: #f0f0f1;
-  color: #1d2327;
+.phpcompat-tip-button:focus {
+  outline: none;
+  box-shadow: none;
 }
-.phpcompat-mode-btn:focus-visible {
+.phpcompat-tip-button:focus-visible {
+  color: #2271b1;
   outline: 2px solid #2271b1;
   outline-offset: 1px;
-  z-index: 1;
 }
-.phpcompat-mode-btn:disabled {
-  opacity: 0.5;
+
+.phpcompat-tip-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 100100;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #1d2327;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.12s ease-out, transform 0.12s ease-out, visibility 0s linear 0.12s;
+
+}
+.phpcompat-tip-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: #1d2327;
+}
+.phpcompat-tip-bubble::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.phpcompat-tip:hover .phpcompat-tip-bubble,
+.phpcompat-tip:focus-within .phpcompat-tip-bubble,
+.phpcompat-tip.is-open .phpcompat-tip-bubble {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+.phpcompat-tip.is-dismissed .phpcompat-tip-bubble {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.phpcompat-tip.is-below .phpcompat-tip-bubble {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+.phpcompat-tip.is-below .phpcompat-tip-bubble::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: #1d2327;
+}
+.phpcompat-tip.is-below .phpcompat-tip-bubble::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.phpcompat-tip.is-start .phpcompat-tip-bubble,
+.phpcompat-tip.is-start:hover .phpcompat-tip-bubble,
+.phpcompat-tip.is-start:focus-within .phpcompat-tip-bubble,
+.phpcompat-tip.is-start.is-open .phpcompat-tip-bubble {
+  left: -4px;
+  transform: none;
+}
+.phpcompat-tip.is-start .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-start:hover .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-start:focus-within .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-start.is-open .phpcompat-tip-bubble::after {
+  left: 14px;
+}
+
+.phpcompat-tip.is-end .phpcompat-tip-bubble,
+.phpcompat-tip.is-end:hover .phpcompat-tip-bubble,
+.phpcompat-tip.is-end:focus-within .phpcompat-tip-bubble,
+.phpcompat-tip.is-end.is-open .phpcompat-tip-bubble {
+  left: auto;
+  right: -4px;
+  transform: none;
+}
+.phpcompat-tip.is-end .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-end:hover .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-end:focus-within .phpcompat-tip-bubble::after,
+.phpcompat-tip.is-end.is-open .phpcompat-tip-bubble::after {
+  left: auto;
+  right: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phpcompat-tip-bubble {
+    transition: none;
+  }
+}
+
+.phpcompat-mode-row {
+  flex: 0 0 auto;
+}
+
+.phpcompat-mode-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 10px 0 14px;
+  border: 1px solid #2271b1;
+  border-radius: 4px;
+  background: #2271b1;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.phpcompat-mode-current:hover:not(:disabled) {
+  background: #135e96;
+  border-color: #135e96;
+}
+.phpcompat-mode-current:focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 2px;
+}
+.phpcompat-mode-current:disabled {
+  opacity: 0.6;
   cursor: default;
 }
-.phpcompat-mode-btn.phpcompat-mode-btn--local.is-active {
-  background: #2271b1;
+
+.phpcompat-mode-current-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.phpcompat-mode-current-cog {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.phpcompat-mode-current-label .dashicons,
+.phpcompat-mode-card-title .dashicons {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.phpcompat-mode-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phpcompat-mode-card {
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.phpcompat-mode-card:hover:not(.is-selected) {
+  border-color: #8c8f94;
+}
+.phpcompat-mode-card.is-selected {
   border-color: #2271b1;
-  color: #fff;
+  background: #f0f6fc;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+.phpcompat-mode-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.phpcompat-mode-card-main input[type=radio] {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+}
+
+.phpcompat-mode-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.phpcompat-mode-card-title {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.phpcompat-mode-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  background: #dcdcde;
+  color: #1d2327;
+}
+
+.phpcompat-mode-desc,
+.phpcompat-mode-reason {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #50575e;
+}
+
+.phpcompat-mode-reason {
+  color: #b32d2e;
+}
+
+.phpcompat-mode-details {
+  display: none;
+  padding: 0 14px 12px 40px;
+}
+
+.phpcompat-mode-card.is-selected .phpcompat-mode-details {
+  display: block;
+}
+
+.phpcompat-mode-details-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2271b1;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.phpcompat-mode-details-toggle:hover {
+  color: #135e96;
+}
+.phpcompat-mode-details-toggle:focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 2px;
+}
+.phpcompat-mode-details-toggle .phpcompat-toggle-icon {
+  margin-right: 6px;
+  font-size: 10px;
+}
+
+.phpcompat-mode-details.collapsed .phpcompat-toggle-icon {
+  transform: rotate(-90deg);
+}
+
+.phpcompat-mode-details.collapsed .phpcompat-mode-details-content {
+  display: none;
+}
+
+.phpcompat-mode-details-content .phpcompat-output {
+  max-height: 220px;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.phpcompat-recheck-row {
+  display: flex;
+  align-items: center;
+  margin: 8px 0 0;
+}
+.phpcompat-recheck-row .spinner {
+  float: none;
+  margin: 0 0 0 8px;
+}
+
+.phpcompat-mode-card.phpcompat-mode-card--upsell {
+  border-color: #f0c33c;
+
+}
+.phpcompat-mode-card.phpcompat-mode-card--upsell:hover {
+  border-color: #dba617;
+  background: #fcf9e8;
+  box-shadow: 0 0 0 1px #dba617;
+}
+.phpcompat-mode-card.phpcompat-mode-card--upsell .phpcompat-mode-card-main {
+  cursor: default;
+}
+.phpcompat-mode-card.phpcompat-mode-card--upsell .phpcompat-mode-card-title {
+  color: #996800;
+}
+.phpcompat-mode-card.phpcompat-mode-card--upsell .phpcompat-mode-star {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1;
+  color: #dba617;
+}
+
+.phpcompat-mode-badge[hidden],
+.phpcompat-mode-reason[hidden] {
+  display: none;
 }
 
 .phpcompat-system-help {
@@ -568,8 +886,46 @@
 }
 
 .phpcompat-overview-tag-detail {
+  display: inline-flex;
+  align-items: center;
   font-size: 10px;
   opacity: 0.9;
+}
+
+.phpcompat-overview-tag-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #fff;
+  color: #50575e;
+  line-height: 1;
+  vertical-align: middle;
+}
+.phpcompat-overview-tag-icon .dashicons {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  line-height: 1;
+}
+.phpcompat-overview-tag-icon .dashicons-no-alt,
+.phpcompat-overview-tag-icon .dashicons-yes {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+.phpcompat-overview-tag.errors .phpcompat-overview-tag-icon {
+  color: #b32d2e;
+}
+.phpcompat-overview-tag.warnings .phpcompat-overview-tag-icon {
+  color: #8a5d00;
+}
+.phpcompat-overview-tag.success .phpcompat-overview-tag-icon {
+  color: #1e7b34;
 }
 
 .phpcompat-how-to-use {
@@ -664,6 +1020,16 @@
   flex-flow: column;
 }
 
+@keyframes phpcompat-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 .phpcompat-modal-overlay {
   position: fixed;
   inset: 0;
@@ -678,15 +1044,30 @@
   width: min(420px, 100vw - 40px);
   padding: 20px 24px;
   background: #fff;
-  border-radius: 6px;
-  border-top: 4px solid #2271b1;
+
+  border-radius: 0 0 6px 6px;
+  border-top: 8px solid #2271b1;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+
+  animation: phpcompat-modal-in 0.3s ease-out;
+
+}
+@media (prefers-reduced-motion: reduce) {
+  .phpcompat-modal {
+    animation: none;
+  }
 }
 .phpcompat-modal.phpcompat-modal--success {
   border-top-color: #46b450;
 }
 .phpcompat-modal.phpcompat-modal--error {
   border-top-color: #dc3232;
+}
+.phpcompat-modal.phpcompat-modal--wide {
+  width: min(600px, 100vw - 40px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .phpcompat-modal-title {
@@ -761,7 +1142,8 @@
     padding: 10px;
     gap: 8px;
   }
-  .phpcompat-option-group {
+  .phpcompat-option-group,
+  .phpcompat-option-group.phpcompat-option-toggle {
     margin-bottom: 10px;
   }
   .phpcompat-option-group select {
@@ -769,9 +1151,15 @@
     margin-left: 0;
     margin-top: 5px;
   }
-  .phpcompat-option-group button {
+
+  .phpcompat-option-group > button {
     width: 100%;
     margin-top: 10px;
+  }
+
+  .phpcompat-option-group .phpcompat-mode-current {
+    width: auto;
+    margin-top: 0;
   }
 }
 
@@ -789,7 +1177,7 @@
     padding: 12px 8px;
     min-height: 44px;
   }
-  .phpcompat-option-group button {
+  .phpcompat-option-group > button {
     min-height: 44px;
     padding: 8px 16px;
   }

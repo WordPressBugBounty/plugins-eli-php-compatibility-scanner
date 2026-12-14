@@ -14,6 +14,7 @@ use PHPCompatibility\AbstractFunctionCallParameterSniff;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\MessageHelper;
 use PHPCSUtils\Utils\PassedParameters;
 
@@ -30,8 +31,9 @@ use PHPCSUtils\Utils\PassedParameters;
  * @link https://www.php.net/manual/en/function.setlocale.php#refsect1-function.setlocale-changelog
  *
  * @since 9.0.0
+ * @since 10.0.0 This class is now `final`.
  */
-class RemovedSetlocaleStringSniff extends AbstractFunctionCallParameterSniff
+final class RemovedSetlocaleStringSniff extends AbstractFunctionCallParameterSniff
 {
 
     /**
@@ -81,7 +83,7 @@ class RemovedSetlocaleStringSniff extends AbstractFunctionCallParameterSniff
 
         $tokens = $phpcsFile->getTokens();
         for ($i = $targetParam['start']; $i <= $targetParam['end']; $i++) {
-            if ($tokens[$i]['code'] === \T_STRING
+            if (isset(Collections::namespacedNameTokens()[$tokens[$i]['code']]) === true
                 || $tokens[$i]['code'] === \T_VARIABLE
             ) {
                 // Variable, constant, function call. Ignore as undetermined.

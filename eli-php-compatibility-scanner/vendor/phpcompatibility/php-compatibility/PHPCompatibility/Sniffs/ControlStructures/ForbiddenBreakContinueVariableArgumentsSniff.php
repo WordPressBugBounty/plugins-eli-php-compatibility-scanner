@@ -14,6 +14,7 @@ use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Numbers;
 
 /**
@@ -30,9 +31,10 @@ use PHPCSUtils\Utils\Numbers;
  * @link https://www.php.net/manual/en/control-structures.continue.php
  *
  * @since 5.5
- * @since 5.6 Now extends the base `Sniff` class.
+ * @since 5.6    Now extends the base `Sniff` class.
+ * @since 10.0.0 This class is now `final`.
  */
-class ForbiddenBreakContinueVariableArgumentsSniff extends Sniff
+final class ForbiddenBreakContinueVariableArgumentsSniff extends Sniff
 {
 
     /**
@@ -96,8 +98,8 @@ class ForbiddenBreakContinueVariableArgumentsSniff extends Sniff
         $nextSemicolonToken = $phpcsFile->findNext([\T_SEMICOLON, \T_CLOSE_TAG], ($stackPtr), null, false);
         $errorType          = '';
         for ($curToken = $stackPtr + 1; $curToken < $nextSemicolonToken; $curToken++) {
-            if ($tokens[$curToken]['code'] === \T_STRING) {
-                // If the next non-whitespace token after the string
+            if (isset(Collections::nameTokens()[$tokens[$curToken]['code']]) === true) {
+                // If the next non-whitespace token after the (potentially namespaced) name
                 // is an opening parenthesis then it's a function call.
                 $openBracket = $phpcsFile->findNext(Tokens::$emptyTokens, $curToken + 1, null, true);
                 if ($tokens[$openBracket]['code'] === \T_OPEN_PARENTHESIS) {
